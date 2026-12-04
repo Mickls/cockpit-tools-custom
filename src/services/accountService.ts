@@ -2,6 +2,7 @@ import type { LocalHistoryRead } from '../hooks/useLocalHistory';
 import { invoke } from '@tauri-apps/api/core';
 import { Account, AccountNoteUpdate, RefreshStats } from '../types/account';
 import { AntigravityRuntimeTarget, getAntigravityRuntimeTarget } from '../utils/antigravityRuntimeTarget';
+import type { AntigravitySshSwitchResult } from './antigravitySshService';
 
 
 export async function listAccounts(): Promise<Account[]> {
@@ -43,6 +44,18 @@ export async function getCurrentAccount(
     runtimeTarget?: AntigravityRuntimeTarget,
 ): Promise<Account | null> {
     return await invoke('get_current_account', { runtimeTarget });
+}
+
+export interface AntigravityQuotaCapsuleSyncStatus {
+    enabled: boolean;
+    active: boolean;
+    accountId?: string | null;
+}
+
+export async function getAntigravityQuotaCapsuleSyncStatus(
+    runtimeTarget?: AntigravityRuntimeTarget,
+): Promise<AntigravityQuotaCapsuleSyncStatus> {
+    return await invoke('get_antigravity_quota_capsule_sync_status', { runtimeTarget });
 }
 
 export async function setCurrentAccount(
@@ -95,6 +108,21 @@ export async function switchAccount(
     return await invoke('switch_account', { accountId, runtimeTarget, launch, inlinePathRecovery });
 }
 
+export interface AntigravitySwitchReport {
+    account: Account;
+    launchError: string | null;
+    sshResults: AntigravitySshSwitchResult[];
+    sshError: boolean;
+}
+
+export function switchAntigravityAccountFromDialog(
+    accountId: string,
+    runtimeTarget: AntigravityRuntimeTarget,
+    launch: boolean,
+): Promise<AntigravitySwitchReport> {
+    return invoke('switch_antigravity_account_from_dialog', { accountId, runtimeTarget, launch });
+}
+
 export interface AntigravityCliLaunchOptions {
     workingDir?: string;
     terminal?: string;
@@ -109,13 +137,10 @@ export function launchAntigravityCli(options: AntigravityCliLaunchOptions): Prom
     return invoke('launch_antigravity_cli', { ...options });
 }
 
-export function getAntigravityCliLaunchCommand(options: AntigravityCliLaunchOptions): Promise<string> {
-    return invoke('antigravity_cli_launch_command', { ...options });
+export function getAntigravityCliLaunchCommand(options: AntigravityCliLaunchOptions, accountId?: string): Promise<string> {
+    return invoke('antigravity_cli_launch_command', { ...options, ...(accountId ? { accountId } : {}) });
 }
 
-export function updateAntigravityAccountEgressProxy(accountId: string, egressProxyUrl: string | null): Promise<Account> {
-    return invoke('update_antigravity_account_egress_proxy', { accountId, egressProxyUrl });
-}
 
 
 export interface AntigravitySwitchHistoryItem {

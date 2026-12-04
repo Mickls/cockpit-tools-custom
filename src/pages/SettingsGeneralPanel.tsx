@@ -1,6 +1,7 @@
 import { QoderLaunchPathFields } from '../components/QoderCnLaunchDialog';
 import { PlatformLaunchPathField } from '../components/PlatformLaunchPathField';
 import { AntigravityDesktopSettingsFields } from '../components/antigravity/AntigravityDesktopSettings';
+import { AntigravitySshSyncSettingsControl } from '../components/antigravity/AntigravitySshSyncSettingsControl';
 import { LaunchPathSettingsButton } from '../components/LaunchPathSettingsButton';
 import { MenuBarLeftClickSetting } from '../components/MenuBarLeftClickSetting';
 import { invoke } from '@tauri-apps/api/core';
@@ -21,6 +22,8 @@ import { DataDirectorySetting } from './settings/DataDirectorySetting';
 import { SettingsCodexPlatformPanel } from "./SettingsCodexPlatformPanel";
 import { SettingsT3codePlatformPanel } from "./settings/SettingsT3codePlatformPanel";
 import { PlatformSettingsSection } from "./settings/PlatformSettingsSection";
+import { GeminiDesktopSettingsPanel } from '../components/gemini/GeminiDesktopSettingsPanel';
+import { GeneralPlatformProxySettings } from '../components/PlatformProxySettings';
 import {
   SettingsDropdown,
   SettingsRefreshPresetDropdown,
@@ -1158,11 +1161,12 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <PlatformSettingsSection platformId={'antigravity'} order={platformSettingsOrder.antigravity}>
                 <div className="group-title">{t('settings.general.antigravitySettingsTitle', 'Antigravity IDE 设置')}</div>
                 <div className="settings-group">
+                  <GeneralPlatformProxySettings platform="antigravity" />
                   <div className="settings-row"><PlatformLaunchPathField target="antigravity_cli" /></div>
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('settings.general.autoRefresh')}</div>
-                  <div className="row-desc">{t('settings.general.autoRefreshDesc')}</div>
+                  <div className="row-desc">{t('settings.general.antigravityAutoRefreshDesc')}</div>
                 </div>
                 <div className="row-control">
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1253,6 +1257,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                 </div>
               </div>
 
+              <AntigravitySshSyncSettingsControl />
               <div className="settings-row"><PlatformLaunchPathField target="antigravity_legacy" /></div>
               <AntigravityDesktopSettingsFields
                 settings={antigravityDesktopSettings}
@@ -1556,6 +1561,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   {t('settings.general.claudeSettingsTitle', 'Claude 设置')}
                 </div>
                 <div className="settings-group">
+                  <GeneralPlatformProxySettings platform="claude" />
                   <div className="settings-row"><PlatformLaunchPathField target="claude_cli" /></div>
                   {renderPlatformAutoRefreshRow({
                     title: t(
@@ -1574,7 +1580,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   })}
                   {renderCurrentAccountRefreshRow('claude')}
                   {renderAccountLevelRefreshConfig('claude')}
-                  {isMacOS && (
+                  {(isMacOS || isWindows) && (
                     <div className="settings-row">
                       <div className="row-label">
                         <div className="row-title">{t('settings.general.claudeShareCodeSessionsOnSwitch')}</div>
@@ -1869,6 +1875,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <PlatformSettingsSection platformId={'windsurf'} order={platformSettingsOrder.windsurf}>
                 <div className="group-title">{t('settings.general.windsurfSettingsTitle', 'Windsurf 设置')}</div>
                 <div className="settings-group">
+                  <GeneralPlatformProxySettings platform="windsurf" />
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('settings.general.windsurfAutoRefresh', 'Windsurf 自动刷新配额')}</div>
@@ -2019,6 +2026,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <PlatformSettingsSection platformId={'kiro'} order={platformSettingsOrder.kiro}>
                 <div className="group-title">{t('settings.general.kiroSettingsTitle', 'Kiro 设置')}</div>
                 <div className="settings-group">
+                  <GeneralPlatformProxySettings platform="kiro" />
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('settings.general.kiroAutoRefresh', 'Kiro 自动刷新配额')}</div>
@@ -3234,9 +3242,15 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                 </div>
               </PlatformSettingsSection>
 
+              <PlatformSettingsSection platformId="gemini_desktop" order={platformSettingsOrder.gemini_desktop}>
+                <div className="group-title">{`${t('nav.gemini')} ${t('nav.settings')}`}</div>
+                <div className="settings-group"><GeminiDesktopSettingsPanel variant="general" /></div>
+              </PlatformSettingsSection>
+
               <PlatformSettingsSection platformId={'zed'} order={platformSettingsOrder.zed}>
                 <div className="group-title">{t('quickSettings.zed.title', 'Zed 设置')}</div>
                 <div className="settings-group">
+                  <GeneralPlatformProxySettings platform="zed" />
                   <div className="settings-row">
                     <div className="row-label">
                       <div className="row-title">{t('settings.general.zedAutoRefresh', 'Zed 自动刷新配额')}</div>
@@ -3386,6 +3400,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <PlatformSettingsSection platformId={'cursor'} order={platformSettingsOrder.cursor}>
                 <div className="group-title">{t('quickSettings.cursor.title', 'Cursor 设置')}</div>
                 <div className="settings-group">
+                  <GeneralPlatformProxySettings platform="cursor" />
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('quickSettings.cursorRefreshInterval', '配额自动刷新')}</div>

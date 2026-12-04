@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
-import { SingleSelectDropdown } from '../SingleSelectDropdown';
+import { SingleSelectDropdown, type SingleSelectOption } from '../SingleSelectDropdown';
 import './AntigravityDesktopSettings.css';
 
 export interface AntigravityDesktopSettings {
@@ -34,12 +34,23 @@ interface FieldsProps {
   disabled?: boolean;
 }
 
+interface DesktopSettingField {
+  key: string;
+  label: string;
+  badge?: string;
+  tooltip?: string;
+  value: string;
+  options: SingleSelectOption[];
+  set: (value: string) => void;
+}
+
 export function AntigravityDesktopSettingsFields({ settings, onChange, variant, disabled }: FieldsProps) {
   const { t } = useTranslation();
-  const fields = [
+  const fields: DesktopSettingField[] = [
     {
       key: 'language',
       label: t('antigravityLaunch.desktopLanguage'),
+      tooltip: t('antigravityLaunch.desktopLanguageTooltip'),
       value: settings.antigravity_desktop_chinese_enabled ? 'zh-CN' : 'en',
       options: [
         { value: 'en', label: t('antigravityLaunch.desktopLanguageEnglish') },
@@ -72,30 +83,48 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
     {
       key: 'quotaCapsule',
       label: t('antigravityLaunch.desktopQuotaCapsule'),
+      badge: t('antigravityLaunch.desktopQuotaCapsuleRecommended'),
+      tooltip: t('antigravityLaunch.desktopQuotaCapsuleTooltip'),
       value: settings.antigravity_desktop_quota_capsule_enabled ? 'enabled' : 'disabled',
       options: [
-        { value: 'enabled', label: t('common.enabled') },
+        {
+          value: 'enabled',
+          label: t('common.enabled'),
+          title: t('antigravityLaunch.desktopQuotaCapsuleEnabledTooltip'),
+        },
         { value: 'disabled', label: t('common.disabled') },
       ],
       set: (value: string) => onChange({ antigravity_desktop_quota_capsule_enabled: value === 'enabled' }),
     },
   ];
   const classes = {
-    overview: ['antigravity-common-setting', 'antigravity-common-setting-label', '', 'settings-dropdown antigravity-common-select'],
+    overview: ['antigravity-common-setting', 'antigravity-common-setting-label', 'antigravity-common-setting-control', 'antigravity-common-select'],
     general: ['settings-row', 'row-label row-title', 'row-control', 'settings-dropdown'],
     quick: ['qs-row', 'qs-row-label', 'qs-row-control', 'qs-dropdown'],
   }[variant];
   const [rowClass, labelClass, controlClass, dropdownClass] = classes;
   const restoreLabel = t('antigravityLaunch.restoreDesktopDefaults');
+  const overview = variant === 'overview';
 
   return (
     <>
       {fields.map(field => (
         <div className={rowClass} key={field.key}>
-          <span className={labelClass} title={field.label}>{field.label}</span>
-          <div className={controlClass || undefined}>
+          <span
+            className={`${labelClass}${field.badge ? ' antigravity-desktop-setting-label-with-badge' : ''}`}
+            title={[field.label, field.badge, field.tooltip].filter(Boolean).join(' · ')}
+          >
+            {field.badge ? (
+              <>
+                <span className="antigravity-desktop-setting-label-text">{field.label}</span>
+                <span className="antigravity-quota-capsule-recommended-badge">{field.badge}</span>
+              </>
+            ) : field.label}
+          </span>
+          <div className={controlClass}>
             <SingleSelectDropdown
               className={dropdownClass}
+              variant={overview ? 'compact' : 'default'}
               ariaLabel={field.label}
               disabled={disabled}
               options={field.options}
@@ -105,7 +134,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
           </div>
         </div>
       ))}
-      <div className={variant === 'overview' ? 'antigravity-common-settings-action' : rowClass}>
+      <div className={overview ? 'antigravity-common-settings-action' : rowClass}>
         <button
           type="button"
           className="btn btn-secondary btn-sm antigravity-desktop-restore"
@@ -166,7 +195,7 @@ export function AntigravityCommonSettings() {
   }
 
   return (
-    <section className="antigravity-common-settings" aria-label={t('common.commonSettings')}>
+    <section className="antigravity-overview-settings" aria-label={t('common.commonSettings')}>
       <div className="antigravity-common-settings-controls">
         <AntigravityDesktopSettingsFields
           settings={settings ?? readAntigravityDesktopSettings()}
@@ -176,7 +205,7 @@ export function AntigravityCommonSettings() {
         />
       </div>
       {error && <div className="antigravity-common-settings-error" role="alert">{error}</div>}
-      {!settings && !error && <span className="antigravity-common-settings-hint" role="status">{t('common.loading')}</span>}
+      {!settings && !error && <div className="antigravity-common-settings-hint" role="status">{t('common.loading')}</div>}
     </section>
   );
 }

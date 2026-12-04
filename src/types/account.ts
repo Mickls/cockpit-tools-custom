@@ -19,7 +19,6 @@ export interface Account {
     created_at: number;
     last_used: number;
   last_switched_at?: number | null;
-  egress_proxy_url?: string | null;
 }
 
 export interface AccountNoteUpdate {
@@ -60,6 +59,7 @@ export interface QuotaSummaryGroup {
 export interface QuotaData {
     models: ModelQuota[];
     last_updated: number;
+    quota_data_stale?: boolean;
     quota_summary_stale?: boolean;
     quota_summary_updated_at?: number;
     quota_summary_groups?: QuotaSummaryGroup[];

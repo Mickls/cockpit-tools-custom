@@ -65,10 +65,12 @@ async fn model_list_forbidden_uses_quota_summary_and_keeps_ambiguous_denials_ret
             }],
             is_gcp_tos: None,
         };
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
         let result = fetch_quota_with_project_metadata(
+            &client,
             "synthetic-access-token",
             "quota-fixture@example.test",
-            true,
+            None,
             &QuotaCloudCodeContext::default(),
             &meta,
             &base_url,
@@ -210,7 +212,7 @@ fn free_quota_summary_failure_keeps_weekly_windows_unknown() {
 }
 
 #[tokio::test]
-async fn summary_verification_error_is_not_cached_as_a_successful_quota_refresh() {
+async fn summary_verification_error_marks_the_quota_refresh_stale() {
     use axum::{http::StatusCode, routing::post, Json, Router};
 
     let app = Router::new()
@@ -224,8 +226,9 @@ async fn summary_verification_error_is_not_cached_as_a_successful_quota_refresh(
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     let email = format!("{}@summary-fixture.invalid", uuid::Uuid::new_v4());
+    let client = reqwest::Client::builder().no_proxy().build().unwrap();
     let result = fetch_quota_with_project_metadata(
-        "fixture-token", &email, true, &QuotaCloudCodeContext::default(),
+        &client, "fixture-token", &email, None, &QuotaCloudCodeContext::default(),
         &ProjectMetadataResult {
             project_id: None, subscription_tier: Some("free-tier".into()), credits: vec![], is_gcp_tos: None,
         },
@@ -237,7 +240,6 @@ async fn summary_verification_error_is_not_cached_as_a_successful_quota_refresh(
     assert!(result.quota.quota_summary_stale);
     assert!(result.quota.quota_summary_updated_at.is_none());
     assert_eq!(result.quota.models[0].percentage, 100);
-    assert!(read_api_cache("authorized", &email).is_none());
 }
 
 #[test]
