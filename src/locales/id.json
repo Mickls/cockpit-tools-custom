@@ -57,7 +57,9 @@
     "cliMissing": "agy tidak ditemukan. Instal Antigravity CLI resmi lalu coba lagi.",
     "terminalFailed": "Terminal tidak dapat disiapkan. {{error}}",
     "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}",
-    "quickSwitchSetting": "Berlaku untuk penggantian cepat di Antigravity IDE. Di dialog akun, Anda dapat memilih untuk menjalankan klien setiap kali mengganti akun."
+    "quickSwitchSetting": "Berlaku untuk penggantian cepat di Antigravity IDE. Di dialog akun, Anda dapat memilih untuk menjalankan klien setiap kali mengganti akun.",
+    "selectInstance": "Pilih instans",
+    "namedSwitchOnlyHint": "「Hanya beralih」menyimpan akun yang dipilih untuk digunakan saat instans ini diluncurkan berikutnya."
   },
   "pelican": {
     "caseKinds": {
@@ -233,6 +235,11 @@
     "inheritsPlatformHint": "Menggunakan proksi platform jika aktif, atau pengaturan proksi bawaan jika tidak aktif."
   },
   "common": {
+    "quotaWindowCost": {
+      "label": "Terpakai",
+      "estimated": "Perkiraan nilai dalam USD untuk penggunaan akun ini yang tercatat selama periode kuota saat ini."
+    },
+    "diagnosticOriginal": "Pesan kesalahan asli",
     "moreActions": "Tindakan lainnya",
     "activeFilters": "Filter aktif · {{count}}",
     "commonSettings": "Pengaturan umum",
@@ -241,6 +248,7 @@
       "hostUnavailable": "Jalankan aplikasi desktop Cockpit Tools dengan direktori data ini, lalu coba lagi.",
       "responseTimeout": "Cockpit Tools tidak memberikan hasil tepat waktu. Periksa status saat ini sebelum mengulangi perubahan.",
       "versionMismatch": "CLI dan aplikasi desktop memakai versi otomatisasi akun yang berbeda. Perbarui keduanya bersamaan.",
+      "hostFeatureUnavailable": "Perbarui aplikasi desktop Cockpit Tools untuk memakai fitur ini.",
       "unauthorized": "Permintaan otomatisasi akun lokal tidak dapat diautentikasi.",
       "invalidAccountId": "Masukkan ID akun dari platform yang dipilih atau daftar anggota layanan API.",
       "accountNotFound": "Akun tidak ditemukan pada platform yang dipilih.",
@@ -414,7 +422,8 @@
       "averageSpeed": "Kecepatan rata-rata",
       "serviceUnavailable": "Layanan API tidak tersedia. Coba lagi.",
       "tierAdjusted": "Diubah ke standar",
-      "averageCache": "Rata-rata hit cache"
+      "averageCache": "Rata-rata hit cache",
+      "ownerQuotaExhausted": "Kuota akun awal telah habis. Tunggu kuotanya direset atau mulai percakapan baru dengan akun yang masih memiliki kuota."
     },
     "apiKeyAccount": "Akun API Key",
     "status": "Keadaan",
@@ -814,6 +823,24 @@
         "inProgress": "Menghubungkan…",
         "success": "Terhubung ke Codex",
         "failed": "Gagal terhubung ke Codex: {{error}}"
+      },
+      "authorizationBrowser": {
+        "custom": "Browser kustom…",
+        "programPath": "Lokasi aplikasi browser",
+        "chooseProgram": "Pilih aplikasi browser",
+        "invalidProgram": "Pilih aplikasi atau berkas yang dapat dijalankan.",
+        "pickerFailed": "Pemilih berkas tidak dapat dibuka.",
+        "choose": "Pilih browser",
+        "open": "Buka di {{name}}",
+        "systemDefault": "Browser bawaan sistem",
+        "remember": "Ingat untuk akun ini",
+        "empty": "Tidak ada browser yang didukung.",
+        "loadFailed": "Daftar browser terpasang tidak dapat dimuat.",
+        "missing": "Browser pilihan tidak tersedia. Pilih browser lain.",
+        "saveFailed": "Pilihan browser tidak dapat disimpan.",
+        "invalidLink": "Masukkan tautan HTTP atau HTTPS yang valid.",
+        "rememberPlatform": "Ingat pilihan untuk platform ini",
+        "launchFailed": "Browser tidak dapat dibuka. Coba lagi."
       }
     },
     "appName": "Cockpit Tools​",
@@ -1108,6 +1135,11 @@
     "showSensitive": "Tampilkan email"
   },
   "instances": {
+    "activeAccounts": {
+      "title": "Akun aktif",
+      "empty": "Tidak ada instans desktop yang menggunakan akun terkelola.",
+      "failed": "Akun aktif tidak dapat dimuat."
+    },
     "title": "Instansi",
     "subtitle": "Profil terisolasi untuk operasi multi-akun secara paralel.",
     "defaultName": "Instansi Bawaan",
@@ -1346,7 +1378,8 @@
       "syncThreadsNeedTwo": "Diperlukan setidaknya dua instansi untuk menyinkronkan thread",
       "launchPrepared": "Perintah peluncuran siap",
       "codexManagedStoreLaunchUnsafe": "Windows Store tidak dapat meneruskan direktori instans secara andal, sehingga pembukaan akun default diblokir. Ubah instans ini ke mode peluncuran CLI lalu coba lagi. Detail: {{detail}}",
-      "speedUpdated": "Kecepatan diperbarui"
+      "speedUpdated": "Kecepatan diperbarui",
+      "accountAppliesOnLaunch": "Akun disimpan. Mulai atau mulai ulang instans ini untuk menerapkan perubahan."
     },
     "accountLease": {
       "title": "Memulai instans Codex",
@@ -1451,6 +1484,21 @@
     }
   },
   "settings": {
+    "storageOverview": {
+      "title": "Ringkasan penyimpanan",
+      "estimated": "Perkiraan penggunaan",
+      "available": "Ruang disk kosong {{size}}",
+      "updated": "Dipindai {{date}}",
+      "partial": "Pemindaian belum selesai. Ukuran yang ditampilkan adalah hasil sementara.",
+      "host": "Data Cockpit Tools",
+      "worktrees": "Pohon kerja",
+      "sessions": "Sesi",
+      "runtimes": "Lingkungan eksekusi",
+      "caches": "Tembolok",
+      "other": "Lainnya",
+      "deletedEstimate": "Perkiraan ukuran yang dihapus {{size}}",
+      "freeSpaceChange": "Perubahan ruang disk kosong {{size}}"
+    },
     "instanceCleanup": {
       "title": "Pembersihan instans",
       "description": "Pindai folder instans terkelola secara manual dan hapus data yang tidak dirujuk oleh konfigurasi instans atau proses yang sedang berjalan. Tidak ada penghapusan otomatis.",
@@ -2198,6 +2246,35 @@
       "skinName": "Nama tema",
       "manageSkin": "Kelola tema: {{name}}",
       "deleteSkinConfirm": "Hapus “{{name}}”? Menghapus tema aktif akan memulihkan latar bawaan."
+    },
+    "commandLine": {
+      "title": "Alat baris perintah",
+      "description": "Gunakan cockpit-cli untuk melihat akun dan kuota serta beralih akun.",
+      "notInstalled": "Perintah belum terpasang",
+      "notBundled": "Build ini tidak menyertakan CLI",
+      "onPath": "Tersedia di PATH",
+      "offPath": "Terpasang, di luar PATH",
+      "pathUnknown": "Status PATH tidak diketahui",
+      "hostReady": "Koneksi desktop siap",
+      "hostUnavailable": "Koneksi desktop tidak tersedia",
+      "update": "Perbarui perintah",
+      "install": "Pasang perintah",
+      "addToPath": "Tambahkan ke PATH",
+      "verify": "Jalankan perintah ini di terminal untuk memeriksa koneksi ke aplikasi desktop.",
+      "error": "Alat baris perintah: {{error}}",
+      "shadowed": "cockpit-cli lain didahulukan: {{path}}",
+      "aiSetup": "Hubungkan klien AI",
+      "copySetupPrompt": "Salin petunjuk",
+      "mcpTitle": "MCP lokal",
+      "skillTitle": "Keterampilan",
+      "copyMcpPrompt": "Salin instruksi MCP",
+      "copySkillPrompt": "Salin instruksi pemasangan",
+      "mcpPrompt": "Tambahkan server cockpit-tools di bawah ini ke konfigurasi MCP yang ada dengan format klien AI saat ini. Pertahankan server lain, lalu panggil check_connection untuk memeriksa koneksi.",
+      "skillPrompt": "Jalankan perintah di bawah ini, simpan keluarannya sebagai cockpit-local/SKILL.md di direktori keterampilan klien AI saat ini, lalu periksa apakah klien mengenali keterampilan tersebut.",
+      "copyCodexMcp": "Salin pengaturan Codex",
+      "copyJsonMcp": "Salin JSON MCP",
+      "exportSkill": "Ekspor keterampilan",
+      "skillExported": "Keterampilan diekspor"
     }
   },
   "appPath": {
@@ -2237,6 +2314,66 @@
     }
   },
   "accounts": {
+    "agyQuota": {
+      "regionIneligible": "Wilayah tidak memenuhi syarat",
+      "regionExplanation": "Akun ini tidak memenuhi syarat karena Antigravity belum tersedia di lokasi Anda.",
+      "cliRequired": "CLI belum terpasang",
+      "cliOutdated": "CLI sudah usang",
+      "authRequired": "Perlu masuk ke CLI",
+      "subscriptionRequired": "Perlu langganan aktif",
+      "identityMismatch": "Akun CLI tidak cocok",
+      "cliIo": "CLI gagal dijalankan",
+      "cliTimeout": "Waktu kueri CLI habis",
+      "invalidResponse": "Respons CLI tidak valid",
+      "cliFailed": "Kueri agy gagal",
+      "details": "Rincian",
+      "exitCode": "Kode keluar {{code}}",
+      "originalError": "Pesan kesalahan asli",
+      "legacyQuotaShown": "Kuota yang ditampilkan berasal dari API lama.",
+      "legacyFailed": "Kesalahan API lama",
+      "legacyEmpty": "API lama tidak mengembalikan kuota.",
+      "legacySource": "API lama",
+      "install": {
+        "bannerMissingTitle": "Pasang Antigravity CLI (agy) untuk cek kuota resmi",
+        "bannerOutdatedTitle": "agy v{{current}} sudah kedaluwarsa (perlu v{{minimum}}+)",
+        "bannerDesc": "CLI resmi agy mendeteksi kelayakan wilayah, status langganan, dan jendela kuota bersama secara akurat. Tanpanya, API lama digunakan otomatis.",
+        "installAction": "Pasang agy",
+        "upgradeAction": "Perbarui agy",
+        "configureAction": "Atur jalur",
+        "setupFromErrorAction": "Pasang / atur agy",
+        "dismissAction": "Tutup",
+        "installingShort": "Memasang...",
+        "modalTitle": "Pasang & Atur Antigravity CLI (agy)",
+        "statusLabel": "Status saat ini",
+        "statusReady": "Siap (v{{version}})",
+        "statusOutdated": "Kedaluwarsa (v{{version}})",
+        "minimumVersionLabel": "Versi minimum",
+        "currentPathLabel": "Jalur aktif",
+        "defaultPathLabel": "Lokasi pasang bawaan",
+        "autoSectionTitle": "Pasang otomatis dari sumber resmi",
+        "autoSectionDesc": "Mengunduh agy dari kanal pembaruan resmi Google, memverifikasi SHA-512 serta versi, lalu memasangnya secara atomik tanpa mengunduh ulang versi yang sudah kompatibel.",
+        "manualSectionTitle": "Gunakan biner lokal yang ada",
+        "manualSectionDesc": "Jika agy sudah terpasang di folder lain, pilih atau pindai jalurnya di sini (tersinkron dengan Pengaturan Umum dan Cepat).",
+        "recheckAction": "Periksa ulang",
+        "refreshQuotaNow": "Segarkan semua kuota sekarang",
+        "phaseChecking": "Memeriksa manifes resmi...",
+        "phaseDownloading": "Mengunduh paket resmi...",
+        "phaseDownloadingVersion": "Mengunduh agy v{{version}}...",
+        "phaseVerifying": "Memverifikasi checksum SHA-512...",
+        "phaseInstalling": "Memverifikasi biner dan memasang...",
+        "errors": {
+          "busy": "Pemasangan agy lain sedang berlangsung. Coba lagi sebentar lagi.",
+          "timeout": "Waktu koneksi atau unduhan habis. Periksa jaringan atau pengaturan proxy Anda.",
+          "network": "Tidak dapat menghubungi server resmi. Periksa jaringan/proxy atau pasang lewat terminal.",
+          "checksum": "Verifikasi SHA-512 gagal. Pemasangan dibatalkan dan berkas sementara dihapus.",
+          "permission": "Izin ditolak saat menulis ke folder tujuan. Periksa izin folder atau pilih jalur lain.",
+          "unsupportedPlatform": "Pemasangan bawaan belum tersedia untuk sistem ini. Ikuti panduan resmi.",
+          "invalidPackage": "Manifes atau paket resmi tidak valid. Coba lagi nanti.",
+          "verifyFailed": "Biner agy yang diunduh gagal dijalankan di sistem ini. Berkas lama tetap dipertahankan.",
+          "generic": "Gagal memasang agy: {{error}}"
+        }
+      }
+    },
     "recycleBinDescription": "Akun yang dihapus disimpan secara lokal dan dapat dipulihkan atau diekspor. Pemulihan tidak otomatis mengganti akun aktif atau menjalankan klien.",
     "autoSwitch": {
       "notificationTitle": "Akun Antigravity beralih otomatis",
@@ -2580,6 +2717,12 @@
       "claudeAndGptModels": "Model Claude dan GPT",
       "weeklyLimit": "Batas mingguan",
       "fiveHourLimit": "Batas 5 jam"
+    },
+    "desktopInstanceUsage": {
+      "main": "Digunakan instans desktop utama",
+      "named": "Digunakan instans desktop sekunder · {{name}}",
+      "mainConflict": "Instans utama Antigravity menggunakan akun ini. Pilih akun lain untuk instans sekunder.",
+      "namedConflict": "Instans sekunder Antigravity yang sedang berjalan menggunakan akun ini. Pilih akun lain untuk instans utama."
     }
   },
   "overview": {
@@ -2736,6 +2879,7 @@
     "historyPromptLabel": "Frasa pemicu: {{prompt}}",
     "errorUi": {
       "acpCliUnavailable": "Instal atau perbarui Antigravity CLI untuk memakai ACP.",
+      "acpProbeTimeout": "Waktu pemeriksaan dukungan ACP pada Antigravity CLI habis. Coba lagi nanti.",
       "acpAuthRequired": "Otorisasi ulang akun Antigravity ini untuk ACP.",
       "acpTimeout": "Pengaktifan lewat ACP melebihi batas waktu.",
       "acpInteractive": "ACP meminta alat atau masukan pengguna saat pengaktifan.",
@@ -3431,8 +3575,7 @@
         "normal": "Mode Biasa",
         "incognito": "Mode Penyamaran",
         "unavailable": "Tidak ditemukan browser dengan mode privat.",
-        "sessionInvalid": "Tautan masuk kedaluwarsa. Perbarui tautan dan coba lagi.",
-        "launchFailed": "Browser tidak dapat dibuka. Coba lagi."
+        "sessionInvalid": "Tautan masuk kedaluwarsa. Perbarui tautan dan coba lagi."
       }
     },
     "token": {
@@ -7399,7 +7542,12 @@
       "scopeSelectedGroups": "Selected model groups​",
       "selectedGroups": "Selected groups​",
       "selectedGroupsEmpty": "No model groups available​",
-      "hint": "Ganti otomatis saat grup model yang dipantau mencapai ambang; jika pemantauan kredit diaktifkan, ini juga akan terpicu saat kredit tersisa turun di bawah ambang."
+      "hint": "Ganti otomatis saat grup model yang dipantau mencapai ambang; jika pemantauan kredit diaktifkan, ini juga akan terpicu saat kredit tersisa turun di bawah ambang.",
+      "claudeFamily": "Pantau kuota model Claude",
+      "antigravityFamily": "Pantau kuota model Antigravity (Gemini / Carbon)",
+      "familyThreshold": "Ambang batas terpisah (%)",
+      "familyThresholdInherit": "Gunakan ambang batas yang ada",
+      "familyThresholdHint": "Kosongkan untuk menggunakan ambang batas bersama dan ambang 5 jam / mingguan di atas. Ambang batas terpisah berlaku untuk setiap periode kuota dalam kelompok tersebut. Kelompok yang dinonaktifkan tidak disertakan dalam pemicu, pemeriksaan kandidat, dan pemeringkatan; kredit tetap diperiksa secara terpisah."
     },
     "quotaAlert": {
       "title": "Peringatan Kuota",
@@ -8461,19 +8609,23 @@
     "syncFailed": "Sinkronisasi gagal: {{error}}",
     "syncSuccess": "{{count}} akun berhasil disinkronkan ke WorkBuddy",
     "syncToWorkbuddy": "Sinkronkan ke WorkBuddy",
-    "injectToEditors": "Sisipkan ke editor",
-    "injectConfirm": "Status login akun saat ini akan ditulis ke editor tujuan. Lanjutkan?",
-    "injectHint": "Menulis status login akun saat ini ke editor tujuan tanpa menutupnya. Jendela saat ini tetap memakai akun sebelumnya; mulai ulang editor agar akun baru berlaku (VS Code: dalam 24 jam).",
+    "injectToEditors": "Suntikkan status login",
+    "injectConfirm": "Ini menulis status login akun saat ini ke target. Lanjutkan?",
+    "injectConfirmCli": "Tutup sesi CodeBuddy CLI yang sedang berjalan sebelum melanjutkan. Status masuk akun yang dipilih akan disimpan di perangkat ini dan digunakan saat cbc dibuka kembali. Lanjutkan?",
+    "injectHint": "Menulis status login akun saat ini ke target (plugin VS Code / IDE JetBrains / CLI) tanpa menutup program yang sedang berjalan. Instans saat ini tetap memakai akun sebelumnya; mulai ulang agar akun baru berlaku (VS Code: dalam 24 jam; cbc: tutup lalu jalankan lagi).",
     "injectToVSCodeExt": "Sisipkan ke plugin VS Code",
     "injectToJetBrains": "Sisipkan ke JetBrains IDE",
+    "injectToCli": "Suntikkan ke CLI (cbc)",
     "injectResult": {
       "vscodeExt": "Status login {{account}} (plugin CodeBuddy untuk VS Code) telah ditulis. {{hint}}.",
       "jetbrains": "Status login {{account}} (JetBrains IDE) telah ditulis. {{hint}}.",
+      "cli": "Status login untuk {{account}} telah ditulis (CodeBuddy CLI). {{hint}}.",
       "unknown": "Status login {{account}} telah ditulis. {{hint}}."
     },
     "injectReloadHint": {
       "restartVscode24h": "Mulai ulang VS Code agar berlaku, dalam 24 jam",
       "restartIde": "Mulai ulang IDE agar berlaku",
+      "restartCli": "cbc yang baru dijalankan langsung berlaku; cbc yang sedang berjalan harus dimulai ulang, jika tidak penyegaran token akan menimpa injeksi ini",
       "unknown": "Mulai ulang editor agar berlaku"
     }
   },
@@ -9976,6 +10128,30 @@
     "saved": "Tersimpan. Berlaku untuk permintaan baru."
   },
   "antigravityTokenUsage": {
+    "activity": {
+      "previous": "Halaman sebelumnya",
+      "next": "Halaman berikutnya",
+      "title": "Penggunaan per menit",
+      "count": "{{formatted}} catatan",
+      "description": "Baris mengelompokkan permintaan berdasarkan menit, percakapan, model, dan penyedia. Buka percakapan untuk melihat setiap permintaan.",
+      "time": "Waktu",
+      "source": "Instans / sumber",
+      "allSources": "Semua sumber",
+      "main": "Instans desktop utama",
+      "secondary": "Instans desktop sekunder {{number}}",
+      "modelProvider": "Model / penyedia",
+      "newInput": "Input Tanpa Cache",
+      "cacheRead": "Baca Cache",
+      "cacheWrite": "Tulis Cache",
+      "cacheHit": "Rasio cache",
+      "cacheFormula": "Pembacaan cache ÷ (masukan tanpa cache + penulisan cache + pembacaan cache), berdasarkan token yang dilaporkan.",
+      "estimated": "Perkiraan token",
+      "loading": "Memuat penggunaan…",
+      "empty": "Tidak ada penggunaan untuk filter terpilih.",
+      "page": "Halaman {{page}} dari {{total}}",
+      "hourly": "Penggunaan per jam",
+      "unknownTime": "Waktu tidak tercatat"
+    },
     "context": {
       "requestContext": "Konteks permintaan",
       "coverage": "{{reported}} tercatat · {{estimated}} perkiraan · {{missing}} tidak tersedia",
@@ -10035,7 +10211,10 @@
       "label": "Folder Data:",
       "customBadge": "Kustom",
       "choose": "Ubah Folder",
-      "reset": "Atur Ulang Bawaan"
+      "reset": "Atur Ulang Bawaan",
+      "instanceDirs": "{{count}} folder data instans sekunder disertakan",
+      "instanceDirs_one": "{{count}} folder data instans sekunder disertakan",
+      "instanceDirs_other": "{{count}} folder data instans sekunder disertakan"
     },
     "actions": {
       "refresh": "Muat Ulang",

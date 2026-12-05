@@ -75,8 +75,8 @@ export async function refreshAllQuotas(
     return await invoke('refresh_all_quotas', { trigger, runtimeTarget: getAntigravityRuntimeTarget() });
 }
 
-export async function startOAuthLogin(update?: AccountNoteUpdate): Promise<Account> {
-    return await invoke('start_oauth_login', { ...(update ?? {}) });
+export async function startOAuthLogin(update?: AccountNoteUpdate, browserId?: string | null): Promise<Account> {
+    return await invoke('start_oauth_login', { ...(update ?? {}), browserId });
 }
 
 export async function prepareOAuthUrl(): Promise<string> {
@@ -121,6 +121,10 @@ export function switchAntigravityAccountFromDialog(
     launch: boolean,
 ): Promise<AntigravitySwitchReport> {
     return invoke('switch_antigravity_account_from_dialog', { accountId, runtimeTarget, launch });
+}
+
+export async function switchAntigravityDesktopInstance(accountId: string, instanceId: string, launch: boolean): Promise<void> {
+    await invoke('antigravity_legacy_start_instance', { instanceId, accountId, launch });
 }
 
 export interface AntigravityCliLaunchOptions {
@@ -171,6 +175,7 @@ export interface AntigravityAutoSwitchHitGroup {
   groupId: string;
   groupName: string;
   percentage: number;
+  threshold?: number | null;
 }
 
 export interface AntigravityAutoSwitchReason {

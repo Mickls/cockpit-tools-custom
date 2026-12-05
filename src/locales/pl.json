@@ -57,7 +57,9 @@
     "cliMissing": "Nie znaleziono agy. Zainstaluj oficjalny Antigravity CLI i spróbuj ponownie.",
     "terminalFailed": "Nie można przygotować terminala. {{error}}",
     "switchedTerminalFailed": "Konto zostało przełączone, ale nie udało się otworzyć terminala. {{error}}",
-    "quickSwitchSetting": "Dotyczy szybkiego przełączania w Antigravity IDE. W oknie konta można za każdym razem wybrać, czy uruchomić klienta."
+    "quickSwitchSetting": "Dotyczy szybkiego przełączania w Antigravity IDE. W oknie konta można za każdym razem wybrać, czy uruchomić klienta.",
+    "selectInstance": "Wybierz instancję",
+    "namedSwitchOnlyHint": "„Tylko przełącz” zapisuje wybrane konto do użycia przy następnym uruchomieniu tej instancji."
   },
   "pelican": {
     "caseKinds": {
@@ -233,6 +235,11 @@
     "inheritsPlatformHint": "Korzysta z proxy platformy, gdy jest włączone, lub z domyślnych ustawień proxy."
   },
   "common": {
+    "quotaWindowCost": {
+      "label": "Wykorzystano",
+      "estimated": "Szacunkowa wartość w USD zarejestrowanego wykorzystania konta w bieżącym okresie limitu."
+    },
+    "diagnosticOriginal": "Oryginalny komunikat błędu",
     "moreActions": "Więcej działań",
     "activeFilters": "Filtry · {{count}}",
     "commonSettings": "Częste ustawienia",
@@ -241,6 +248,7 @@
       "hostUnavailable": "Uruchom aplikację Cockpit Tools z tym katalogiem danych i spróbuj ponownie.",
       "responseTimeout": "Cockpit Tools nie odpowiedział w wyznaczonym czasie. Sprawdź bieżący stan przed ponowieniem zmiany.",
       "versionMismatch": "CLI i aplikacja używają różnych wersji automatyzacji kont. Zaktualizuj je razem.",
+      "hostFeatureUnavailable": "Zaktualizuj aplikację Cockpit Tools, aby skorzystać z tej funkcji.",
       "unauthorized": "Nie udało się uwierzytelnić lokalnego żądania automatyzacji kont.",
       "invalidAccountId": "Podaj identyfikator konta z wybranej platformy lub listy członków usługi API.",
       "accountNotFound": "Nie znaleziono konta na wybranej platformie.",
@@ -414,7 +422,8 @@
       "averageSpeed": "Średnia prędkość",
       "serviceUnavailable": "Usługa API jest niedostępna. Spróbuj ponownie.",
       "tierAdjusted": "Zmieniono na standardowy",
-      "averageCache": "Średni udział pamięci"
+      "averageCache": "Średni udział pamięci",
+      "ownerQuotaExhausted": "Pierwotne konto wykorzystało cały limit. Poczekaj na jego odnowienie lub rozpocznij nową rozmowę na koncie z dostępnym limitem."
     },
     "apiKeyAccount": "Konto API Key",
     "status": "Stan",
@@ -802,6 +811,24 @@
         "inProgress": "Łączenie…",
         "success": "Połączono z Codex",
         "failed": "Nie udało się połączyć z Codex: {{error}}"
+      },
+      "authorizationBrowser": {
+        "custom": "Własna przeglądarka…",
+        "programPath": "Ścieżka do przeglądarki",
+        "chooseProgram": "Wybierz aplikację przeglądarki",
+        "invalidProgram": "Wybierz istniejącą aplikację lub plik wykonywalny.",
+        "pickerFailed": "Nie udało się otworzyć okna wyboru pliku.",
+        "choose": "Wybierz przeglądarkę",
+        "open": "Otwórz w {{name}}",
+        "systemDefault": "Domyślna przeglądarka",
+        "remember": "Zapamiętaj dla tego konta",
+        "empty": "Nie znaleziono obsługiwanych przeglądarek.",
+        "loadFailed": "Nie udało się wczytać zainstalowanych przeglądarek.",
+        "missing": "Wybrana przeglądarka jest niedostępna. Wybierz inną.",
+        "saveFailed": "Nie udało się zapisać wyboru przeglądarki.",
+        "invalidLink": "Wpisz prawidłowy link HTTP lub HTTPS.",
+        "rememberPlatform": "Zapamiętaj wybór dla tej platformy",
+        "launchFailed": "Nie udało się otworzyć przeglądarki. Spróbuj ponownie."
       }
     },
     "sessionSharing": {
@@ -1061,6 +1088,11 @@
     "showSensitive": "Pokaż e-maile"
   },
   "instances": {
+    "activeAccounts": {
+      "title": "Używane konta",
+      "empty": "Żadna instancja aplikacji nie używa zarządzanego konta.",
+      "failed": "Nie udało się wczytać używanych kont."
+    },
     "title": "Wiele instancji",
     "subtitle": "Izolowane profile do równoległej pracy wielu kont.",
     "defaultName": "Instancja domyślna",
@@ -1287,7 +1319,8 @@
       "syncThreadsNeedTwo": "Do synchronizacji wątków wymagane są co najmniej dwie instancje",
       "launchPrepared": "Polecenie uruchomienia jest gotowe",
       "codexManagedStoreLaunchUnsafe": "Windows Store nie może niezawodnie przekazać katalogu instancji, dlatego zablokowano otwarcie konta domyślnego. Zmień tryb uruchamiania tej instancji na CLI i spróbuj ponownie. Szczegóły: {{detail}}",
-      "speedUpdated": "Szybkość zaktualizowana"
+      "speedUpdated": "Szybkość zaktualizowana",
+      "accountAppliesOnLaunch": "Konto zapisane. Uruchom lub uruchom ponownie tę instancję, aby zastosować zmianę."
     },
     "accountLease": {
       "title": "Uruchamianie instancji Codex",
@@ -1404,6 +1437,21 @@
     }
   },
   "settings": {
+    "storageOverview": {
+      "title": "Przegląd pamięci masowej",
+      "estimated": "Szacowane użycie",
+      "available": "Wolne miejsce na dysku {{size}}",
+      "updated": "Skan z {{date}}",
+      "partial": "Skanowanie nie zostało ukończone. Wyświetlane są dotychczasowe pomiary.",
+      "host": "Dane Cockpit Tools",
+      "worktrees": "Drzewa robocze",
+      "sessions": "Sesje",
+      "runtimes": "Środowiska uruchomieniowe",
+      "caches": "Pamięci podręczne",
+      "other": "Inne",
+      "deletedEstimate": "Szacowana wielkość usuniętych danych {{size}}",
+      "freeSpaceChange": "Zmiana wolnego miejsca na dysku {{size}}"
+    },
     "instanceCleanup": {
       "title": "Czyszczenie instancji",
       "description": "Ręcznie przeskanuj foldery zarządzanych instancji i usuń dane, do których nie odwołują się konfiguracje instancji ani uruchomione procesy. Nic nie jest usuwane automatycznie.",
@@ -2151,6 +2199,35 @@
       "skinName": "Nazwa motywu",
       "manageSkin": "Zarządzaj motywem: {{name}}",
       "deleteSkinConfirm": "Usunąć „{{name}}”? Usunięcie aktywnego motywu przywróci domyślne tło."
+    },
+    "commandLine": {
+      "title": "Narzędzia wiersza poleceń",
+      "description": "Użyj cockpit-cli, aby sprawdzać konta i limity oraz przełączać konta.",
+      "notInstalled": "Polecenie nie jest zainstalowane",
+      "notBundled": "Ta kompilacja nie zawiera CLI",
+      "onPath": "Dostępne w PATH",
+      "offPath": "Zainstalowano poza PATH",
+      "pathUnknown": "Nieznany stan PATH",
+      "hostReady": "Połączenie z aplikacją gotowe",
+      "hostUnavailable": "Połączenie z aplikacją niedostępne",
+      "update": "Zaktualizuj polecenie",
+      "install": "Zainstaluj polecenie",
+      "addToPath": "Dodaj do PATH",
+      "verify": "Uruchom to polecenie w terminalu, aby sprawdzić połączenie z aplikacją komputerową.",
+      "error": "Narzędzia wiersza poleceń: {{error}}",
+      "shadowed": "Pierwszeństwo ma inny cockpit-cli: {{path}}",
+      "aiSetup": "Połącz klienta AI",
+      "copySetupPrompt": "Kopiuj instrukcję",
+      "mcpTitle": "Lokalny MCP",
+      "skillTitle": "Umiejętność",
+      "copyMcpPrompt": "Kopiuj polecenie konfiguracji MCP",
+      "copySkillPrompt": "Kopiuj polecenie instalacji",
+      "mcpPrompt": "Dodaj poniższy serwer cockpit-tools do istniejącej konfiguracji MCP w formacie bieżącego klienta AI. Zachowaj pozostałe serwery i sprawdź połączenie przez check_connection.",
+      "skillPrompt": "Uruchom poniższe polecenie, zapisz wynik jako cockpit-local/SKILL.md w katalogu umiejętności bieżącego klienta AI i sprawdź, czy klient rozpoznaje umiejętność.",
+      "copyCodexMcp": "Kopiuj ustawienia Codex",
+      "copyJsonMcp": "Kopiuj JSON MCP",
+      "exportSkill": "Eksportuj umiejętność",
+      "skillExported": "Umiejętność wyeksportowana"
     }
   },
   "appPath": {
@@ -2190,6 +2267,66 @@
     }
   },
   "accounts": {
+    "agyQuota": {
+      "regionIneligible": "Region nieobsługiwany",
+      "regionExplanation": "To konto nie spełnia kryteriów, ponieważ Antigravity nie jest jeszcze dostępny w Twoim regionie.",
+      "cliRequired": "CLI nie jest zainstalowane",
+      "cliOutdated": "Nieaktualna wersja CLI",
+      "authRequired": "Wymagane logowanie do CLI",
+      "subscriptionRequired": "Wymagana aktywna subskrypcja",
+      "identityMismatch": "Niezgodne konto CLI",
+      "cliIo": "Nie udało się uruchomić CLI",
+      "cliTimeout": "Przekroczono limit czasu CLI",
+      "invalidResponse": "Nieprawidłowa odpowiedź CLI",
+      "cliFailed": "Zapytanie agy nie powiodło się",
+      "details": "Szczegóły",
+      "exitCode": "Kod wyjścia {{code}}",
+      "originalError": "Oryginalny błąd",
+      "legacyQuotaShown": "Wyświetlono limit ze starszego API.",
+      "legacyFailed": "Błąd starszego API",
+      "legacyEmpty": "Starsze API nie zwróciło limitu.",
+      "legacySource": "Starsze API",
+      "install": {
+        "bannerMissingTitle": "Zainstaluj Antigravity CLI (agy) dla oficjalnych limitów",
+        "bannerOutdatedTitle": "Wersja agy v{{current}} jest nieaktualna (wymagana v{{minimum}}+)",
+        "bannerDesc": "Oficjalne agy dokładnie sprawdza dostępność regionu, subskrypcję i współdzielone okna limitów. Bez niego używane jest starsze API.",
+        "installAction": "Zainstaluj agy",
+        "upgradeAction": "Zaktualizuj agy",
+        "configureAction": "Ustaw ścieżkę",
+        "setupFromErrorAction": "Zainstaluj lub skonfiguruj agy",
+        "dismissAction": "Ukryj",
+        "installingShort": "Instalowanie...",
+        "modalTitle": "Instalacja i konfiguracja Antigravity CLI (agy)",
+        "statusLabel": "Bieżący stan",
+        "statusReady": "Gotowe (v{{version}})",
+        "statusOutdated": "Nieaktualne (v{{version}})",
+        "minimumVersionLabel": "Minimalna wersja",
+        "currentPathLabel": "Aktywna ścieżka",
+        "defaultPathLabel": "Domyślna ścieżka instalacji",
+        "autoSectionTitle": "Zainstaluj z oficjalnego źródła",
+        "autoSectionDesc": "Pobiera agy z oficjalnego kanału Google, weryfikuje sumę SHA-512 i wersję oraz instaluje atomowo bez ponownego pobierania zgodnych wydań.",
+        "manualSectionTitle": "Użyj istniejącego pliku lokalnego",
+        "manualSectionDesc": "Jeśli agy jest już w innym folderze, wybierz lub wykryj ścieżkę tutaj (synchronizacja z ustawieniami ogólnymi i szybkimi).",
+        "recheckAction": "Sprawdź ponownie",
+        "refreshQuotaNow": "Odśwież wszystkie limity",
+        "phaseChecking": "Sprawdzanie oficjalnego manifestu...",
+        "phaseDownloading": "Pobieranie oficjalnego pakietu...",
+        "phaseDownloadingVersion": "Pobieranie agy v{{version}}...",
+        "phaseVerifying": "Weryfikacja sumy SHA-512...",
+        "phaseInstalling": "Weryfikacja pliku i instalacja...",
+        "errors": {
+          "busy": "Trwa już inna instalacja agy. Spróbuj ponownie za chwilę.",
+          "timeout": "Przekroczono czas połączenia lub pobierania. Sprawdź sieć lub proxy.",
+          "network": "Brak połączenia z oficjalnym serwerem aktualizacji. Sprawdź proxy lub zainstaluj w terminalu.",
+          "checksum": "Błąd weryfikacji SHA-512. Przerwano instalację i usunięto pliki tymczasowe.",
+          "permission": "Brak uprawnień do zapisu w folderze docelowym. Sprawdź uprawnienia lub wskaż inną ścieżkę.",
+          "unsupportedPlatform": "Wbudowana instalacja nie obsługuje tej architektury. Skorzystaj z oficjalnej instrukcji.",
+          "invalidPackage": "Nieprawidłowy oficjalny manifest lub archiwum. Spróbuj później.",
+          "verifyFailed": "Pobrany plik agy nie uruchomił się poprawnie. Zachowano dotychczasowe pliki.",
+          "generic": "Błąd instalacji agy: {{error}}"
+        }
+      }
+    },
     "recycleBinDescription": "Usunięte konta są przechowywane lokalnie i można je przywrócić lub wyeksportować. Przywrócenie nie przełącza aktywnego konta ani nie uruchamia klienta automatycznie.",
     "autoSwitch": {
       "notificationTitle": "Automatycznie przełączono konto Antigravity",
@@ -2533,6 +2670,12 @@
       "claudeAndGptModels": "Modele Claude i GPT",
       "weeklyLimit": "Limit tygodniowy",
       "fiveHourLimit": "Limit 5 godz."
+    },
+    "desktopInstanceUsage": {
+      "main": "Używane przez główną instancję na komputerze",
+      "named": "Używane przez dodatkową instancję na komputerze · {{name}}",
+      "mainConflict": "Główna instancja Antigravity używa tego konta. Wybierz inne konto dla dodatkowej instancji.",
+      "namedConflict": "Uruchomiona dodatkowa instancja Antigravity używa tego konta. Wybierz inne konto dla głównej instancji."
     }
   },
   "overview": {
@@ -2689,6 +2832,7 @@
     "historyPromptLabel": "Fraza wybudzania: {{prompt}}",
     "errorUi": {
       "acpCliUnavailable": "Zainstaluj lub zaktualizuj Antigravity CLI, aby użyć ACP.",
+      "acpProbeTimeout": "Upłynął limit czasu sprawdzania obsługi ACP w Antigravity CLI. Spróbuj ponownie później.",
       "acpAuthRequired": "Ponownie autoryzuj to konto Antigravity dla ACP.",
       "acpTimeout": "Upłynął limit czasu wybudzania przez ACP.",
       "acpInteractive": "ACP poprosił o narzędzie lub dane podczas wybudzania.",
@@ -3381,8 +3525,7 @@
         "normal": "Tryb zwykły",
         "incognito": "Tryb prywatny",
         "unavailable": "Nie znaleziono przeglądarki z trybem prywatnym.",
-        "sessionInvalid": "Link logowania wygasł. Odśwież go i spróbuj ponownie.",
-        "launchFailed": "Nie udało się otworzyć przeglądarki. Spróbuj ponownie."
+        "sessionInvalid": "Link logowania wygasł. Odśwież go i spróbuj ponownie."
       }
     },
     "token": {
@@ -7227,7 +7370,12 @@
       "scopeAnyGroup": "Dowolna grupa modeli",
       "scopeSelectedGroups": "Wybrane grupy modeli",
       "selectedGroups": "Wybrane grupy",
-      "selectedGroupsEmpty": "Brak dostępnych grup modeli"
+      "selectedGroupsEmpty": "Brak dostępnych grup modeli",
+      "claudeFamily": "Monitoruj limit modeli Claude",
+      "antigravityFamily": "Monitoruj limit modeli Antigravity (Gemini / Carbon)",
+      "familyThreshold": "Osobny próg (%)",
+      "familyThresholdInherit": "Użyj istniejących progów",
+      "familyThresholdHint": "Pozostaw puste, aby użyć powyższych progów wspólnych oraz progów 5-godzinnych / tygodniowych. Osobny próg dotyczy wszystkich okresów limitu w tej rodzinie. Wyłączone rodziny są pomijane przy wyzwalaniu, sprawdzaniu kandydatów i ustalaniu kolejności; kredyty nadal są sprawdzane oddzielnie."
     },
     "quotaAlert": {
       "title": "Alert limitu",
@@ -8280,19 +8428,23 @@
     "syncFailed": "Synchronizacja nie powiodła się: {{error}}",
     "syncSuccess": "{{count}} kont(a) zsynchronizowanych z WorkBuddy",
     "syncToWorkbuddy": "Synchronizuj z WorkBuddy",
-    "injectToEditors": "Wstrzyknij do edytorow",
-    "injectConfirm": "Stan logowania biezacego konta zostanie zapisany w docelowym edytorze. Kontynuowac?",
-    "injectHint": "Zapisuje stan logowania biezacego konta w docelowym edytorze bez zamykania go. Biezace okno nadal uzywa poprzedniego konta; aby nowe konto zaczelo dzialac, uruchom edytor ponownie (VS Code: w ciagu 24 godzin).",
+    "injectToEditors": "Wstrzyknij stan logowania",
+    "injectConfirm": "To zapisze stan logowania bieżącego konta w celu. Kontynuować?",
+    "injectConfirmCli": "Przed kontynuowaniem zakończ uruchomione sesje CodeBuddy CLI. Logowanie do wybranego konta zostanie zapisane na tym urządzeniu i użyte przy następnym uruchomieniu cbc. Kontynuować?",
+    "injectHint": "Zapisuje stan logowania bieżącego konta w celu (wtyczka VS Code / IDE JetBrains / CLI) bez zamykania uruchomionego programu. Bieżąca instancja nadal używa poprzedniego konta; uruchom ją ponownie, aby nowe konto zadziałało (VS Code: w ciągu 24 godzin; cbc: zamknij i uruchom ponownie).",
     "injectToVSCodeExt": "Wstrzyknij do wtyczki VS Code",
     "injectToJetBrains": "Wstrzyknij do JetBrains IDE",
+    "injectToCli": "Wstrzyknij do CLI (cbc)",
     "injectResult": {
       "vscodeExt": "Zapisano stan logowania {{account}} (wtyczka CodeBuddy dla VS Code). {{hint}}.",
       "jetbrains": "Zapisano stan logowania {{account}} (JetBrains IDE). {{hint}}.",
+      "cli": "Zapisano stan logowania dla {{account}} (CodeBuddy CLI). {{hint}}.",
       "unknown": "Zapisano stan logowania {{account}}. {{hint}}."
     },
     "injectReloadHint": {
       "restartVscode24h": "Uruchom ponownie VS Code, aby zmiany zaczely dzialac, w ciagu 24 godzin",
       "restartIde": "Uruchom ponownie IDE, aby zmiany zaczely dzialac",
+      "restartCli": "Nowo uruchomiony cbc zastosuje od razu; działający cbc trzeba zrestartować, inaczej odświeżenie tokenu nadpisze to wstrzyknięcie",
       "unknown": "Uruchom ponownie edytor, aby zmiany zaczely dzialac"
     }
   },
@@ -9976,6 +10128,30 @@
     "saved": "Zapisano. Dotyczy nowych żądań."
   },
   "antigravityTokenUsage": {
+    "activity": {
+      "previous": "Poprzednia strona",
+      "next": "Następna strona",
+      "title": "Wykorzystanie według minut",
+      "count": "Liczba wpisów: {{formatted}}",
+      "description": "Wiersze grupują żądania według minuty, rozmowy, modelu i dostawcy. Otwórz rozmowę, aby zobaczyć poszczególne żądania.",
+      "time": "Czas",
+      "source": "Instancja / źródło",
+      "allSources": "Wszystkie źródła",
+      "main": "Główna instancja desktopowa",
+      "secondary": "Dodatkowa instancja desktopowa {{number}}",
+      "modelProvider": "Model / dostawca",
+      "newInput": "Wejście bez cache",
+      "cacheRead": "Odczyt cache",
+      "cacheWrite": "Zapis cache",
+      "cacheHit": "Trafienia pamięci podr.",
+      "cacheFormula": "Odczyt z pamięci podręcznej ÷ (wejście bez pamięci podręcznej + zapis + odczyt), według zgłoszonych tokenów.",
+      "estimated": "Szacunkowe tokeny",
+      "loading": "Wczytywanie wykorzystania…",
+      "empty": "Brak wykorzystania dla wybranych filtrów.",
+      "page": "Strona {{page}} z {{total}}",
+      "hourly": "Wykorzystanie według godzin",
+      "unknownTime": "Nie zapisano czasu"
+    },
     "context": {
       "requestContext": "Kontekst żądania",
       "coverage": "{{reported}} zmierzonych · {{estimated}} szacowanych · {{missing}} bez danych",
@@ -10035,7 +10211,10 @@
       "label": "Folder danych:",
       "customBadge": "Własny",
       "choose": "Zmień folder",
-      "reset": "Przywróć domyślny"
+      "reset": "Przywróć domyślny",
+      "instanceDirs": "Uwzględnione foldery danych dodatkowych instancji: {{count}}",
+      "instanceDirs_one": "Uwzględnione foldery danych dodatkowych instancji: {{count}}",
+      "instanceDirs_other": "Uwzględnione foldery danych dodatkowych instancji: {{count}}"
     },
     "actions": {
       "refresh": "Odśwież",

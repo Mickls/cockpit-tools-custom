@@ -57,7 +57,9 @@
     "cliMissing": "agy est introuvable. Installez la version officielle d’Antigravity CLI, puis réessayez.",
     "terminalFailed": "Impossible de préparer le terminal. {{error}}",
     "switchedTerminalFailed": "Le compte a été changé, mais le terminal ne s’est pas ouvert. {{error}}",
-    "quickSwitchSetting": "S’applique au changement rapide dans Antigravity IDE. La boîte de dialogue du compte permet de choisir à chaque fois."
+    "quickSwitchSetting": "S’applique au changement rapide dans Antigravity IDE. La boîte de dialogue du compte permet de choisir à chaque fois.",
+    "selectInstance": "Sélectionner une instance",
+    "namedSwitchOnlyHint": "« Changer uniquement » enregistre le compte sélectionné pour le prochain démarrage de cette instance."
   },
   "pelican": {
     "caseKinds": {
@@ -233,6 +235,11 @@
     "inheritsPlatformHint": "Utilise le proxy de la plateforme s’il est activé, sinon les réglages de proxy par défaut."
   },
   "common": {
+    "quotaWindowCost": {
+      "label": "Utilisé",
+      "estimated": "Valeur estimée en USD de l’utilisation relevée pour ce compte pendant la période de quota actuelle."
+    },
+    "diagnosticOriginal": "Erreur d’origine",
     "moreActions": "Autres actions",
     "activeFilters": "Filtres · {{count}}",
     "commonSettings": "Réglages courants",
@@ -241,6 +248,7 @@
       "hostUnavailable": "Démarrez l’application Cockpit Tools avec ce dossier de données, puis réessayez.",
       "responseTimeout": "Cockpit Tools n’a pas répondu à temps. Vérifiez l’état actuel avant de répéter une modification.",
       "versionMismatch": "L’interface en ligne de commande et l’application utilisent des versions différentes de l’automatisation des comptes. Mettez-les à jour ensemble.",
+      "hostFeatureUnavailable": "Mettez à jour l’application Cockpit Tools pour utiliser cette fonction.",
       "unauthorized": "Impossible d’authentifier la demande locale d’automatisation des comptes.",
       "invalidAccountId": "Indiquez un identifiant de compte de la plateforme choisie ou de la liste des membres du service API.",
       "accountNotFound": "Le compte est introuvable sur la plateforme sélectionnée.",
@@ -414,7 +422,8 @@
       "averageSpeed": "Débit moyen",
       "serviceUnavailable": "Service API indisponible. Réessayez.",
       "tierAdjusted": "Ajusté au mode standard",
-      "averageCache": "Taux moyen de cache"
+      "averageCache": "Taux moyen de cache",
+      "ownerQuotaExhausted": "Le compte d’origine a épuisé son quota. Attendez sa réinitialisation ou lancez une nouvelle conversation avec un compte qui dispose d’un quota."
     },
     "apiKeyAccount": "Compte API Key",
     "status": "État",
@@ -807,6 +816,24 @@
         "inProgress": "Connexion…",
         "success": "Connecté à Codex",
         "failed": "Échec de la connexion à Codex : {{error}}"
+      },
+      "authorizationBrowser": {
+        "custom": "Navigateur personnalisé…",
+        "programPath": "Chemin du navigateur",
+        "chooseProgram": "Choisir une application de navigation",
+        "invalidProgram": "Choisissez une application ou un exécutable existant.",
+        "pickerFailed": "Impossible d’ouvrir le sélecteur de fichiers.",
+        "choose": "Choisir un navigateur",
+        "open": "Ouvrir dans {{name}}",
+        "systemDefault": "Navigateur par défaut",
+        "remember": "Mémoriser pour ce compte",
+        "empty": "Aucun navigateur compatible trouvé.",
+        "loadFailed": "Impossible de charger les navigateurs installés.",
+        "missing": "Le navigateur sélectionné est indisponible. Choisissez-en un autre.",
+        "saveFailed": "Impossible d’enregistrer le navigateur choisi.",
+        "invalidLink": "Saisissez un lien HTTP ou HTTPS valide.",
+        "rememberPlatform": "Mémoriser pour cette plateforme",
+        "launchFailed": "Impossible d’ouvrir le navigateur. Réessayez."
       }
     },
     "topRightAd": {
@@ -1061,6 +1088,11 @@
     "showSensitive": "Afficher les e-mails"
   },
   "instances": {
+    "activeAccounts": {
+      "title": "Comptes utilisés",
+      "empty": "Aucune instance de bureau n’utilise de compte géré.",
+      "failed": "Impossible de charger les comptes utilisés."
+    },
     "title": "Instances Multiples",
     "subtitle": "Profils isolés pour l'exécution parallèle de plusieurs comptes.",
     "defaultName": "Instance par défaut",
@@ -1287,7 +1319,8 @@
       "syncThreadsNeedTwo": "Au moins deux instances sont nécessaires pour synchroniser les threads",
       "launchPrepared": "La commande de lancement est prête",
       "codexManagedStoreLaunchUnsafe": "Windows Store ne peut pas transmettre le dossier de l’instance de manière fiable. L’ouverture du compte par défaut a donc été bloquée. Passez cette instance en mode de lancement CLI, puis réessayez. Détails : {{detail}}",
-      "speedUpdated": "Vitesse mise à jour"
+      "speedUpdated": "Vitesse mise à jour",
+      "accountAppliesOnLaunch": "Compte enregistré. Démarrez ou redémarrez cette instance pour appliquer le changement."
     },
     "accountLease": {
       "title": "Démarrage de l’instance Codex",
@@ -1404,6 +1437,21 @@
     }
   },
   "settings": {
+    "storageOverview": {
+      "title": "Aperçu du stockage",
+      "estimated": "Utilisation estimée",
+      "available": "Espace disque libre {{size}}",
+      "updated": "Analyse du {{date}}",
+      "partial": "L’analyse est incomplète. Les tailles affichées correspondent aux mesures disponibles.",
+      "host": "Données de Cockpit Tools",
+      "worktrees": "Arbres de travail",
+      "sessions": "Sessions",
+      "runtimes": "Environnements d’exécution",
+      "caches": "Caches locaux",
+      "other": "Autres",
+      "deletedEstimate": "Taille supprimée estimée {{size}}",
+      "freeSpaceChange": "Variation de l’espace disque libre {{size}}"
+    },
     "instanceCleanup": {
       "title": "Nettoyage des instances",
       "description": "Analysez manuellement les dossiers des instances gérées et supprimez les données auxquelles aucune configuration d’instance ni aucun processus actif ne fait référence. Rien n’est supprimé automatiquement.",
@@ -2151,6 +2199,35 @@
       "skinName": "Nom du thème",
       "manageSkin": "Gérer le thème : {{name}}",
       "deleteSkinConfirm": "Supprimer « {{name}} » ? Supprimer le thème actif rétablit le fond par défaut."
+    },
+    "commandLine": {
+      "title": "Outils en ligne de commande",
+      "description": "Utilisez cockpit-cli pour consulter les comptes et les quotas et changer de compte.",
+      "notInstalled": "Commande non installée",
+      "notBundled": "Cette version ne contient pas la CLI",
+      "onPath": "Disponible dans PATH",
+      "offPath": "Installée, hors de PATH",
+      "pathUnknown": "État de PATH inconnu",
+      "hostReady": "Connexion à l’application prête",
+      "hostUnavailable": "Connexion à l’application indisponible",
+      "update": "Mettre à jour",
+      "install": "Installer la commande",
+      "addToPath": "Ajouter à PATH",
+      "verify": "Exécutez cette commande dans un terminal pour vérifier la connexion à l’application de bureau.",
+      "error": "Outils en ligne de commande : {{error}}",
+      "shadowed": "Un autre cockpit-cli est prioritaire : {{path}}",
+      "aiSetup": "Connecter un client IA",
+      "copySetupPrompt": "Copier les instructions",
+      "mcpTitle": "MCP local",
+      "skillTitle": "Compétence",
+      "copyMcpPrompt": "Copier la consigne MCP",
+      "copySkillPrompt": "Copier la consigne d’installation",
+      "mcpPrompt": "Ajoute le serveur cockpit-tools ci-dessous à la configuration MCP existante dans le format du client IA actuel. Garde les autres serveurs, puis appelle check_connection pour vérifier la connexion.",
+      "skillPrompt": "Exécute la commande ci-dessous, enregistre sa sortie dans le dossier des compétences du client IA sous cockpit-local/SKILL.md et vérifie que le client reconnaît la compétence.",
+      "copyCodexMcp": "Copier la config Codex",
+      "copyJsonMcp": "Copier le JSON MCP",
+      "exportSkill": "Exporter la compétence",
+      "skillExported": "Compétence exportée"
     }
   },
   "appPath": {
@@ -2190,6 +2267,66 @@
     }
   },
   "accounts": {
+    "agyQuota": {
+      "regionIneligible": "Région non éligible",
+      "regionExplanation": "Ce compte n’est pas éligible, car Antigravity n’est pas encore disponible dans votre région.",
+      "cliRequired": "CLI non installée",
+      "cliOutdated": "CLI obsolète",
+      "authRequired": "Connexion CLI requise",
+      "subscriptionRequired": "Abonnement actif requis",
+      "identityMismatch": "Compte CLI différent",
+      "cliIo": "Impossible d’exécuter la CLI",
+      "cliTimeout": "Délai CLI dépassé",
+      "invalidResponse": "Réponse CLI invalide",
+      "cliFailed": "Échec de la requête agy",
+      "details": "Détails",
+      "exitCode": "Code de sortie {{code}}",
+      "originalError": "Erreur d’origine",
+      "legacyQuotaShown": "Le quota affiché provient de l’ancienne API.",
+      "legacyFailed": "Erreur de l’ancienne API",
+      "legacyEmpty": "L’ancienne API n’a renvoyé aucun quota.",
+      "legacySource": "Ancienne API",
+      "install": {
+        "bannerMissingTitle": "Installez Antigravity CLI (agy) pour les quotas officiels",
+        "bannerOutdatedTitle": "agy v{{current}} est obsolète (v{{minimum}}+ requis)",
+        "bannerDesc": "L’outil officiel agy vérifie précisément l’éligibilité régionale, l’abonnement et les fenêtres de quota partagées. Sans lui, l’ancienne API prend le relais.",
+        "installAction": "Installer agy",
+        "upgradeAction": "Mettre à jour agy",
+        "configureAction": "Configurer le chemin",
+        "setupFromErrorAction": "Installer ou configurer agy",
+        "dismissAction": "Masquer",
+        "installingShort": "Installation...",
+        "modalTitle": "Installer et configurer Antigravity CLI (agy)",
+        "statusLabel": "État actuel",
+        "statusReady": "Prêt (v{{version}})",
+        "statusOutdated": "Obsolète (v{{version}})",
+        "minimumVersionLabel": "Version minimale",
+        "currentPathLabel": "Chemin actif",
+        "defaultPathLabel": "Chemin d’installation par défaut",
+        "autoSectionTitle": "Installer depuis la source officielle",
+        "autoSectionDesc": "Télécharge agy depuis le canal officiel de Google, vérifie l’empreinte SHA-512 et la version, puis l’installe de façon atomique sans retélécharger une version compatible.",
+        "manualSectionTitle": "Utiliser un binaire local existant",
+        "manualSectionDesc": "Si agy est déjà installé ailleurs, sélectionnez ou détectez son chemin ici (synchronisé avec les paramètres généraux et rapides).",
+        "recheckAction": "Revérifier",
+        "refreshQuotaNow": "Actualiser tous les quotas",
+        "phaseChecking": "Vérification du manifeste officiel...",
+        "phaseDownloading": "Téléchargement du paquet officiel...",
+        "phaseDownloadingVersion": "Téléchargement de agy v{{version}}...",
+        "phaseVerifying": "Vérification de l’empreinte SHA-512...",
+        "phaseInstalling": "Validation du binaire et installation...",
+        "errors": {
+          "busy": "Une autre installation de agy est déjà en cours. Veuillez patienter.",
+          "timeout": "Délai dépassé lors de la connexion ou du téléchargement. Vérifiez le réseau ou le proxy.",
+          "network": "Serveur officiel injoignable. Vérifiez le réseau/proxy ou installez via le terminal.",
+          "checksum": "Échec du contrôle SHA-512. Installation annulée et fichiers temporaires supprimés.",
+          "permission": "Accès refusé au dossier d’installation. Vérifiez les droits ou indiquez un autre chemin.",
+          "unsupportedPlatform": "Installation intégrée indisponible sur cette architecture. Consultez le guide officiel.",
+          "invalidPackage": "Le manifeste ou l’archive officielle est invalide. Réessayez plus tard.",
+          "verifyFailed": "Le binaire agy téléchargé n’a pas pu démarrer. Les fichiers existants ont été conservés.",
+          "generic": "Échec de l’installation de agy : {{error}}"
+        }
+      }
+    },
     "recycleBinDescription": "Les comptes supprimés sont conservés localement et peuvent être restaurés ou exportés. La restauration ne change pas le compte actif et ne lance pas le client automatiquement.",
     "autoSwitch": {
       "notificationTitle": "Changement automatique de compte Antigravity",
@@ -2533,6 +2670,12 @@
       "claudeAndGptModels": "Modèles Claude et GPT",
       "weeklyLimit": "Limite hebdomadaire",
       "fiveHourLimit": "Limite 5 h"
+    },
+    "desktopInstanceUsage": {
+      "main": "Utilisé par l’instance principale du bureau",
+      "named": "Utilisé par l’instance secondaire du bureau · {{name}}",
+      "mainConflict": "L’instance principale d’Antigravity utilise ce compte. Choisissez un autre compte pour l’instance secondaire.",
+      "namedConflict": "Une instance secondaire d’Antigravity en cours d’exécution utilise ce compte. Choisissez un autre compte pour l’instance principale."
     }
   },
   "overview": {
@@ -2689,6 +2832,7 @@
     "historyPromptLabel": "Mot de réveil : {{prompt}}",
     "errorUi": {
       "acpCliUnavailable": "Installez ou mettez à jour Antigravity CLI pour utiliser ACP.",
+      "acpProbeTimeout": "La vérification de la prise en charge d’ACP par Antigravity CLI a expiré. Réessayez plus tard.",
       "acpAuthRequired": "Autorisez à nouveau ce compte Antigravity pour ACP.",
       "acpTimeout": "Le réveil par ACP a dépassé le délai.",
       "acpInteractive": "ACP a demandé un outil ou une saisie pendant le réveil.",
@@ -3381,8 +3525,7 @@
         "normal": "Mode normal",
         "incognito": "Mode privé",
         "unavailable": "Aucun navigateur avec un mode privé n’a été trouvé.",
-        "sessionInvalid": "Le lien de connexion a expiré. Actualisez-le et réessayez.",
-        "launchFailed": "Impossible d’ouvrir le navigateur. Réessayez."
+        "sessionInvalid": "Le lien de connexion a expiré. Actualisez-le et réessayez."
       }
     },
     "token": {
@@ -7227,7 +7370,12 @@
       "scopeAnyGroup": "N’importe quel groupe de modèles",
       "scopeSelectedGroups": "Groupes de modèles sélectionnés",
       "selectedGroups": "Groupes sélectionnés",
-      "selectedGroupsEmpty": "Aucun groupe de modèles disponible"
+      "selectedGroupsEmpty": "Aucun groupe de modèles disponible",
+      "claudeFamily": "Surveiller le quota des modèles Claude",
+      "antigravityFamily": "Surveiller le quota des modèles Antigravity (Gemini / Carbon)",
+      "familyThreshold": "Seuil distinct (%)",
+      "familyThresholdInherit": "Utiliser les seuils existants",
+      "familyThresholdHint": "Laissez vide pour utiliser les seuils communs et ceux sur 5 h / par semaine ci-dessus. Un seuil distinct s’applique à toutes les périodes de quota de cette famille. Les familles désactivées sont exclues du déclenchement, de la vérification des candidats et du classement ; les crédits restent vérifiés séparément."
     },
     "quotaAlert": {
       "title": "Alerte de quota",
@@ -8280,19 +8428,23 @@
     "syncFailed": "Échec de la synchronisation: {{error}}",
     "syncSuccess": "{{count}} compte(s) synchronisé(s) avec WorkBuddy",
     "syncToWorkbuddy": "Synchroniser avec WorkBuddy",
-    "injectToEditors": "Injecter dans les editeurs",
-    "injectConfirm": "La connexion du compte actuel va etre ecrite dans l'editeur cible. Continuer ?",
-    "injectHint": "Ecrit la connexion du compte actuel dans l'editeur cible sans le fermer. La fenetre actuelle continue d'utiliser le compte precedent ; redemarrez l'editeur pour que le nouveau compte prenne effet (VS Code : sous 24 heures).",
+    "injectToEditors": "Injecter l'état de connexion",
+    "injectConfirm": "Cela écrit l'état de connexion du compte actuel dans la cible. Continuer ?",
+    "injectConfirmCli": "Fermez les sessions CodeBuddy CLI en cours avant de poursuivre. La connexion du compte sélectionné sera enregistrée sur cet appareil et utilisée au prochain démarrage de cbc. Continuer ?",
+    "injectHint": "Écrit l'état de connexion du compte actuel dans la cible (extension VS Code / IDE JetBrains / CLI) sans fermer le programme en cours. L'instance actuelle continue d'utiliser le compte précédent ; redémarrez-la pour que le nouveau compte s'applique (VS Code : dans les 24 heures ; cbc : quittez puis relancez).",
     "injectToVSCodeExt": "Injecter dans le plugin VS Code",
     "injectToJetBrains": "Injecter dans l'IDE JetBrains",
+    "injectToCli": "Injecter dans la CLI (cbc)",
     "injectResult": {
       "vscodeExt": "Connexion de {{account}} (plugin CodeBuddy pour VS Code) ecrite. {{hint}}.",
       "jetbrains": "Connexion de {{account}} (IDE JetBrains) ecrite. {{hint}}.",
+      "cli": "État de connexion écrit pour {{account}} (CodeBuddy CLI). {{hint}}.",
       "unknown": "Connexion de {{account}} ecrite. {{hint}}."
     },
     "injectReloadHint": {
       "restartVscode24h": "Redemarrez VS Code pour que cela prenne effet, sous 24 heures",
       "restartIde": "Redemarrez l'IDE pour que cela prenne effet",
+      "restartCli": "Un cbc nouvellement lancé l'applique immédiatement ; un cbc en cours d'exécution doit être redémarré, sinon son rafraîchissement de jeton écrasera cette injection",
       "unknown": "Redemarrez l'editeur pour que cela prenne effet"
     }
   },
@@ -9976,6 +10128,30 @@
     "saved": "Enregistré. Appliqué aux prochaines requêtes."
   },
   "antigravityTokenUsage": {
+    "activity": {
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "title": "Utilisation par minute",
+      "count": "{{formatted}} entrées",
+      "description": "Les lignes regroupent les requêtes par minute, conversation, modèle et fournisseur. Ouvrez une conversation pour voir chaque requête.",
+      "time": "Heure",
+      "source": "Instance / source",
+      "allSources": "Toutes les sources",
+      "main": "Instance de bureau principale",
+      "secondary": "Instance de bureau secondaire {{number}}",
+      "modelProvider": "Modèle / fournisseur",
+      "newInput": "Entrée hors cache",
+      "cacheRead": "Lecture cache",
+      "cacheWrite": "Écriture cache",
+      "cacheHit": "Taux de cache",
+      "cacheFormula": "Lectures du cache ÷ (entrée hors cache + écritures + lectures), d’après les jetons déclarés.",
+      "estimated": "Jetons estimés",
+      "loading": "Chargement de l’utilisation…",
+      "empty": "Aucune utilisation pour les filtres sélectionnés.",
+      "page": "Page {{page}} sur {{total}}",
+      "hourly": "Utilisation par heure",
+      "unknownTime": "Heure non enregistrée"
+    },
     "context": {
       "requestContext": "Contexte de la requête",
       "coverage": "{{reported}} mesurées · {{estimated}} estimées · {{missing}} sans données",
@@ -10035,7 +10211,10 @@
       "label": "Dossier de données :",
       "customBadge": "Personnalisé",
       "choose": "Changer de dossier",
-      "reset": "Par défaut"
+      "reset": "Par défaut",
+      "instanceDirs": "Dossiers de données secondaires inclus : {{count}}",
+      "instanceDirs_one": "Dossiers de données secondaires inclus : {{count}}",
+      "instanceDirs_other": "Dossiers de données secondaires inclus : {{count}}"
     },
     "actions": {
       "refresh": "Actualiser",

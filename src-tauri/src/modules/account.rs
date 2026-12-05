@@ -10,6 +10,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use uuid::Uuid;
 
+use crate::models::account::AgyQuotaCheck;
 use crate::models::{Account, AccountIndex, AccountSummary, QuotaData, QuotaErrorInfo, TokenData};
 use crate::models::quota::QuotaSummaryGroup;
 use crate::modules;
@@ -407,6 +408,10 @@ fn load_account_if_present(account_id: &str) -> Result<Option<Account>, String> 
     // 若账号已有可用模型配额，但残留了由 retrieveUserQuotaSummary 产生的假性 SUBSCRIPTION_REQUIRED 错误，自动修复
     if let Some(ref q) = account.quota {
         if !q.models.is_empty() {
+            let fallback_failed = account
+                .agy_quota_check
+                .as_ref()
+                .is_some_and(|check| check.error.is_some() && !check.fallback_succeeded);
             let is_spurious = account
                 .quota_error
                 .as_ref()
@@ -415,7 +420,7 @@ fn load_account_if_present(account_id: &str) -> Result<Option<Account>, String> 
                         || e.message.contains("valid license")
                 })
                 .unwrap_or(false);
-            if is_spurious {
+            if is_spurious && !fallback_failed {
                 account.quota_error = None;
                 if account.disabled_reason.as_deref() == Some("subscription_required") {
                     account.disabled_reason = None;
@@ -946,6 +951,7 @@ pub fn upsert_account(
             account.disabled_reason = None;
         }
         account.quota_error = None;
+        account.agy_quota_check = None;
         account.update_last_used();
         account
     } else {
@@ -1104,10 +1110,11 @@ pub fn update_account_quota(queried: &Account, quota: QuotaData) -> Result<(), S
     if !same_oauth_credentials(&account.token, &queried.token) {
         return Err("Antigravity OAuth credentials changed during quota refresh".to_owned());
     }
-    if account
-        .quota
-        .as_ref()
-        .is_some_and(|stored| stored.last_updated > quota.last_updated)
+    if quota_check_is_newer(&account, queried.agy_quota_check.as_ref())
+        || account
+            .quota
+            .as_ref()
+            .is_some_and(|stored| stored.last_updated > quota.last_updated)
     {
         return Ok(());
     }
@@ -1188,6 +1195,7 @@ fn save_quota_after_wakeup(queried: &Account, quota: QuotaData) -> Result<(), St
         || latest.storage_generation != queried.storage_generation
         || !same_oauth_credentials(&latest.token, &queried.token)
         || latest.token.project_id != queried.token.project_id
+        || quota_check_is_newer(&latest, queried.agy_quota_check.as_ref())
         || latest.quota.as_ref().is_some_and(|stored| stored.last_updated > quota.last_updated)
     {
         return Ok(());
@@ -1205,6 +1213,8 @@ pub struct RefreshStats {
     pub success: usize,
     pub failed: usize,
     pub details: Vec<String>,
+    #[serde(skip)]
+    pub(crate) refreshed_account_ids: HashSet<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1313,23 +1323,24 @@ fn resolve_auto_switch_window_thresholds(
 }
 
 /// 返回命中阈值的最低百分比；未命中返回 None
-fn group_hit_percentage(
+fn group_threshold_hit(
     group: &AutoSwitchGroupQuota,
     threshold: i32,
     windows: Option<AutoSwitchWindowThresholds>,
-) -> Option<i32> {
+) -> Option<(i32, i32)> {
     let Some(windows) = windows else {
-        return (group.percentage <= threshold).then_some(group.percentage);
+        return (group.percentage <= threshold).then_some((group.percentage, threshold));
     };
     [
-        group.five_hour.filter(|p| *p <= windows.five_hour),
-        group.weekly.filter(|p| *p <= windows.weekly),
-        group.other_window.filter(|p| *p <= threshold),
-        group.model_average.filter(|p| *p <= threshold),
+        group.five_hour.map(|p| (p, windows.five_hour)),
+        group.weekly.map(|p| (p, windows.weekly)),
+        group.other_window.map(|p| (p, threshold)),
+        group.model_average.map(|p| (p, threshold)),
     ]
     .into_iter()
     .flatten()
-    .min()
+    .filter(|(percentage, limit)| percentage <= limit)
+    .min_by_key(|(percentage, _)| *percentage)
 }
 
 fn group_is_switch_ready(
@@ -1787,11 +1798,13 @@ fn evaluate_auto_switch_trigger(
         group_quotas
             .into_iter()
             .filter_map(|group| {
-                let percentage = group_hit_percentage(&group, threshold, windows)?;
+                let (threshold, windows) = monitored_groups.thresholds(&group.id, threshold, windows);
+                let (percentage, effective_threshold) = group_threshold_hit(&group, threshold, windows)?;
                 Some(modules::antigravity_switch_history::AntigravityAutoSwitchHitGroup {
                     group_id: group.id,
                     group_name: group.name,
                     percentage,
+                    threshold: Some(effective_threshold),
                 })
             })
             .collect();
@@ -1839,7 +1852,20 @@ fn can_be_auto_switch_candidate(
     credits_threshold: i32,
     windows: Option<AutoSwitchWindowThresholds>,
 ) -> bool {
-    if account.id == current_id || account.disabled {
+    if account.id == current_id
+        || account.disabled
+        || account.pending_oauth
+        || matches!(
+            account.disabled_reason.as_deref(),
+            Some("verification_required" | "subscription_required" | "tos_violation")
+        )
+        || account.quota_error.as_ref().is_some_and(|error| {
+            modules::quota::is_explicit_quota_denial(
+                error.reason.as_deref(),
+                error.validation_url.as_deref(),
+            )
+        })
+    {
         return false;
     }
 
@@ -1850,7 +1876,10 @@ fn can_be_auto_switch_candidate(
         return false;
     };
 
-    if quota.is_forbidden || quota.quota_data_stale || quota.models.is_empty() {
+    if quota.is_forbidden
+        || quota.quota_data_stale
+        || (quota.models.is_empty() && !(credits_enabled && monitored_groups.allows_credits_only()))
+    {
         return false;
     }
 
@@ -1860,7 +1889,10 @@ fn can_be_auto_switch_candidate(
     }
     if !group_quotas
         .iter()
-        .all(|group| group_is_switch_ready(group, threshold, windows))
+        .all(|group| {
+            let (threshold, windows) = monitored_groups.thresholds(&group.id, threshold, windows);
+            group_is_switch_ready(group, threshold, windows)
+        })
     {
         return false;
     }
@@ -1905,9 +1937,9 @@ fn average_quota_percentage(account: &Account) -> f64 {
     sum as f64 / quota.models.len() as f64
 }
 
-fn compare_auto_switch_candidates(a: &Account, b: &Account) -> std::cmp::Ordering {
-    let avg_a = average_quota_percentage(a);
-    let avg_b = average_quota_percentage(b);
+fn compare_auto_switch_candidates(a: &Account, b: &Account, groups: &AutoSwitchGroups) -> std::cmp::Ordering {
+    let avg_a = groups.ranking_percentage(a);
+    let avg_b = groups.ranking_percentage(b);
     let credits_a = available_ai_credits(a).unwrap_or(-1.0);
     let credits_b = available_ai_credits(b).unwrap_or(-1.0);
 
@@ -2189,6 +2221,8 @@ pub fn run_quota_alert_if_needed() -> Result<Option<QuotaAlertPayload>, String> 
 
 async fn run_auto_switch_if_needed_inner<F, Fut>(
     current_account_id: Option<String>,
+    excluded_account_ids: &HashSet<String>,
+    notify_main_switch: bool,
     switch: F,
 ) -> Result<Option<Account>, String>
 where
@@ -2252,7 +2286,8 @@ where
         None => return Ok(None),
     };
 
-    let monitored_groups = AutoSwitchGroups::resolve(&scope_mode, monitored_groups, current);
+    let monitored_groups = AutoSwitchGroups::resolve(&scope_mode, monitored_groups, current)
+        .with_family_settings(&cfg);
 
     let Some(trigger_context) = evaluate_auto_switch_trigger(
         current,
@@ -2269,6 +2304,7 @@ where
     let mut candidates: Vec<&Account> = accounts
         .iter()
         .filter(|a| monitored_account_ids.contains(&a.id))
+        .filter(|a| !excluded_account_ids.contains(&a.id))
         .filter(|a| {
             can_be_auto_switch_candidate(
                 a,
@@ -2296,7 +2332,7 @@ where
 
     let reason_snapshot = build_auto_switch_reason(&trigger_context, candidates.len());
 
-    candidates.sort_by(|a, b| compare_auto_switch_candidates(a, b));
+    candidates.sort_by(|a, b| compare_auto_switch_candidates(a, b, &monitored_groups));
 
     let target = &candidates[0];
     modules::logger::log_info(&format!(
@@ -2313,16 +2349,18 @@ where
     ));
 
     let switched = switch(target.id.clone(), reason_snapshot).await?;
-    let effective_switched = account_with_effective_quota_now(&switched);
-    modules::websocket::broadcast_data_changed("auto_switch");
-    antigravity_auto_switch_notify::dispatch(
-        &cfg.language,
-        current,
-        &effective_switched,
-        &monitored_groups,
-        &trigger_context,
-    );
-    Ok(Some(effective_switched))
+    let switched = account_with_effective_quota_now(&switched);
+    if notify_main_switch {
+        modules::websocket::broadcast_data_changed("auto_switch");
+        antigravity_auto_switch_notify::dispatch(
+            &cfg.language,
+            current,
+            &switched,
+            &monitored_groups,
+            &trigger_context,
+        );
+    }
+    Ok(Some(switched))
 }
 
 pub(crate) async fn execute_ide_auto_switch(
@@ -2350,6 +2388,7 @@ pub(crate) async fn execute_ide_auto_switch(
 
 pub(crate) async fn run_auto_switch_if_needed<F, Fut>(
     current_account_id: Option<String>,
+    excluded_account_ids: &HashSet<String>,
     switch: F,
 ) -> Result<Option<Account>, String>
 where
@@ -2362,7 +2401,21 @@ where
     };
 
     // Cancellation must release single-flight ownership as well as success/error.
-    run_auto_switch_if_needed_inner(current_account_id, switch).await
+    run_auto_switch_if_needed_inner(current_account_id, excluded_account_ids, true, switch).await
+}
+
+#[cfg(target_os = "windows")]
+pub(crate) async fn run_named_instance_auto_switch<F, Fut>(
+    current_account_id: String,
+    excluded_account_ids: &HashSet<String>,
+    switch: F,
+) -> Result<Option<Account>, String>
+where
+    F: FnOnce(String, modules::antigravity_switch_history::AntigravityAutoSwitchReason) -> Fut,
+    Fut: std::future::Future<Output = Result<Account, String>>,
+{
+    run_auto_switch_if_needed_inner(Some(current_account_id), excluded_account_ids, false, switch)
+        .await
 }
 
 /// 批量刷新所有账号配额
@@ -2441,7 +2494,7 @@ pub async fn refresh_all_quotas_logic(
                             let msg = format!("Account {}: Save quota failed - {}", email, e);
                             Err(msg)
                         } else {
-                            Ok(())
+                            Ok(account.id)
                         }
                     }
                     Err(e) => {
@@ -2459,10 +2512,14 @@ pub async fn refresh_all_quotas_logic(
     let mut success = 0;
     let mut failed = 0;
     let mut details = Vec::new();
+    let mut refreshed_account_ids = HashSet::new();
 
     for result in results {
         match result {
-            Ok(()) => success += 1,
+            Ok(account_id) => {
+                success += 1;
+                refreshed_account_ids.insert(account_id);
+            }
             Err(msg) => {
                 failed += 1;
                 details.push(msg);
@@ -2483,6 +2540,7 @@ pub async fn refresh_all_quotas_logic(
         success,
         failed,
         details,
+        refreshed_account_ids,
     })
 }
 
@@ -2494,14 +2552,21 @@ fn same_oauth_credentials(left: &TokenData, right: &TokenData) -> bool {
         && left.oauth_client_key == right.oauth_client_key
 }
 
+fn quota_check_is_newer(account: &Account, incoming: Option<&AgyQuotaCheck>) -> bool {
+    account.agy_quota_check.as_ref().is_some_and(|saved| {
+        incoming.is_some_and(|incoming| saved.started_at > incoming.started_at)
+    })
+}
+
 async fn merge_quota_refresh_state(
     account: &mut Account,
     expected_token: &TokenData,
+    finished_check: Option<AgyQuotaCheck>,
 ) -> crate::error::AppResult<()> {
     let mut pending = account.clone();
     let expected = expected_token.clone();
     *account = tokio::task::spawn_blocking(move || {
-        merge_quota_refresh_state_blocking(&mut pending, &expected)?;
+        merge_quota_refresh_state_blocking(&mut pending, &expected, finished_check)?;
         Ok::<_, crate::error::AppError>(pending)
     })
     .await
@@ -2512,6 +2577,7 @@ async fn merge_quota_refresh_state(
 fn merge_quota_refresh_state_blocking(
     account: &mut Account,
     expected_token: &TokenData,
+    finished_check: Option<AgyQuotaCheck>,
 ) -> crate::error::AppResult<()> {
     use crate::error::AppError;
 
@@ -2527,6 +2593,9 @@ fn merge_quota_refresh_state_blocking(
             "Antigravity OAuth credentials changed during quota refresh".to_owned(),
         ));
     }
+    if quota_check_is_newer(&latest, finished_check.as_ref()) {
+        return Err(AppError::Account("ANTIGRAVITY_QUOTA_REFRESH_SUPERSEDED".into()));
+    }
     if latest.token.project_id != expected_token.project_id {
         account.token.project_id = latest.token.project_id.clone();
     }
@@ -2534,10 +2603,13 @@ fn merge_quota_refresh_state_blocking(
         account.token.is_gcp_tos = latest.token.is_gcp_tos;
     }
     latest.token = account.token.clone();
-    latest.quota_error = account.quota_error.clone();
-    latest.disabled = account.disabled;
-    latest.disabled_at = account.disabled_at;
-    latest.disabled_reason = account.disabled_reason.clone();
+    if let Some(check) = finished_check {
+        latest.agy_quota_check = Some(check);
+        latest.quota_error = account.quota_error.clone();
+        latest.disabled = account.disabled;
+        latest.disabled_at = account.disabled_at;
+        latest.disabled_reason = account.disabled_reason.clone();
+    }
     save_account(&latest).map_err(AppError::Account)?;
     *account = latest;
     Ok(())
@@ -2546,15 +2618,57 @@ fn merge_quota_refresh_state_blocking(
 #[path = "account_legacy_quota.rs"]
 mod legacy_quota;
 
-/// 使用已保存的账号授权，通过旧版接口刷新 Antigravity 额度。
+/// 优先使用 agy 刷新额度，CLI 失败时保留诊断并走旧版接口。
 pub async fn fetch_quota_with_fresh_token(
     account: &mut Account,
     skip_cache: bool,
 ) -> crate::error::AppResult<QuotaData> {
-    let client = modules::antigravity_proxy::http_client(&account.id, 15)
+    let started_at = chrono::Utc::now().timestamp_micros();
+    let launch_proxy = modules::antigravity_proxy::launch_proxy(&account.id)
         .await
         .map_err(crate::error::AppError::Account)?;
-    legacy_quota::fetch(account, skip_cache, &client).await
+    let snapshot = match modules::antigravity_cli_quota::fetch(account, &launch_proxy).await {
+        Ok(snapshot) => snapshot,
+        Err(error) => {
+            modules::logger::log_warn(&format!(
+                "Antigravity CLI quota refresh failed: account_id={}, reason={}",
+                account.id, error.reason
+            ));
+            let check = AgyQuotaCheck {
+                started_at,
+                error: Some(error),
+                fallback_succeeded: false,
+            };
+            return legacy_quota::fetch(account, skip_cache, check).await;
+        }
+    };
+
+    let expected_token = account.token.clone();
+    if let Some(token) = snapshot.renewed_token {
+        account.token = token;
+    }
+    if account.is_invalid_grant_disabled()
+        || matches!(
+            account.disabled_reason.as_deref(),
+            Some("verification_required" | "subscription_required")
+        )
+    {
+        account.clear_disabled();
+    }
+    account.quota_error = None;
+    let check = AgyQuotaCheck {
+        started_at,
+        error: None,
+        fallback_succeeded: false,
+    };
+    merge_quota_refresh_state(account, &expected_token, Some(check)).await?;
+    let mut quota = snapshot.quota;
+    let credits = std::mem::take(&mut quota.credits);
+    merge_preserved_quota_metadata(&mut quota, account.quota.as_ref());
+    quota.credits = credits;
+    quota.project_id = account.token.project_id.clone().or(quota.project_id);
+    quota.is_gcp_tos = account.token.is_gcp_tos.or(quota.is_gcp_tos);
+    Ok(quota)
 }
 
 /// 内部切换账号函数（供 WebSocket 调用）
@@ -3152,4 +3266,194 @@ fn apply_project_metadata(
         }
     }
     changed
+}
+
+#[cfg(test)]
+mod new_antigravity_model_tests {
+    use super::*;
+
+    #[test]
+    fn carbon_and_shared_gemini_quota_windows_stay_separate() {
+        let mut account = Account::new(
+            "carbon-fixture".into(),
+            "fixture@example.test".into(),
+            TokenData::new("access".into(), "refresh".into(), 3600, None, None, None),
+        );
+        let mut quota = QuotaData::new();
+        quota.add_model("gemini-carbon-wtu-weekly".into(), None, 21, String::new());
+        quota.add_model("gemini-4-hydrogen-high".into(), None, 39, String::new());
+        account.quota = Some(quota);
+        let groups = collect_group_quotas(&account, &default_auto_switch_groups());
+        let carbon = groups.iter().find(|group| group.id == "g4_carbon").unwrap();
+        let flash = groups.iter().find(|group| group.id == "g3_flash").unwrap();
+        assert_eq!(carbon.weekly, Some(21));
+        assert_eq!(flash.weekly, None);
+        assert_eq!(flash.model_average, Some(39));
+    }
+
+    #[test]
+    fn antigravity_quota_windows_trigger_switch_and_filter_candidates() {
+        let account = |id: &str, windows: &[(&str, i32)], stale| {
+            let mut account = Account::new(
+                id.into(), "fixture@example.test".into(),
+                TokenData::new("access".into(), "refresh".into(), 3600, None, None, None),
+            );
+            let mut quota = QuotaData::new();
+            quota.quota_summary_stale = stale;
+            for (name, percentage) in windows {
+                quota.add_model((*name).into(), None, *percentage, String::new());
+            }
+            account.quota = Some(quota);
+            account
+        };
+        let groups = default_auto_switch_groups();
+        let current = account("current", &[("gemini:5h", 78), ("gemini-weekly", 0)], false);
+        let reported = collect_group_quotas(&current, &groups);
+        let groups = reported_auto_switch_groups(AUTO_SWITCH_SCOPE_ANY_GROUP, groups, &reported);
+        let groups = AutoSwitchGroups::legacy(groups);
+        let trigger = evaluate_auto_switch_trigger(&current, 0, AUTO_SWITCH_SCOPE_ANY_GROUP, &groups, false, 0, None).unwrap();
+        assert_eq!(trigger.hit_groups.len(), 2);
+        assert!(trigger.hit_groups.iter().all(|group| group.percentage == 0));
+
+        let ready = account("ready", &[("gemini-5h", 80), ("gemini:weekly", 57), ("3p-5h", 0)], false);
+        assert!(can_be_auto_switch_candidate(&ready, "current", 0, &groups, false, 0, None));
+        let mut denied = ready.clone();
+        denied.quota_error = Some(QuotaErrorInfo {
+            code: Some(403),
+            reason: Some("SUBSCRIPTION_REQUIRED".into()),
+            message: "Subscription required".into(),
+            validation_url: None,
+            timestamp: 0,
+        });
+        for rejected in [
+            denied,
+            account("exhausted", &[("gemini-weekly", 0)], false),
+            account("stale", &[("gemini-weekly", 90)], true),
+            account("other-pool", &[("gemini-carbon-wtu-weekly", 90)], false),
+            account("legacy-argon-pool", &[("gemini-argon-wtu-weekly", 90)], false),
+        ] {
+            assert!(!can_be_auto_switch_candidate(&rejected, "current", 0, &groups, false, 0, None));
+        }
+
+        let legacy = account("legacy", &[("gemini-3.1-pro-high", 85), ("gemini-3-flash", 67)], true);
+        assert!(can_be_auto_switch_candidate(&legacy, "current", 0, &groups, false, 0, None));
+        let stale_current = account("current", &[("gemini-weekly", 0), ("gemini-3.1-pro-high", 81)], true);
+        assert!(evaluate_auto_switch_trigger(&stale_current, 0, AUTO_SWITCH_SCOPE_ANY_GROUP, &groups, false, 0, None).is_none());
+    }
+
+    #[test]
+    fn antigravity_split_window_thresholds_apply_per_window() {
+        let account = |id: &str, windows: &[(&str, i32)]| {
+            let mut account = Account::new(
+                id.into(), "fixture@example.test".into(),
+                TokenData::new("access".into(), "refresh".into(), 3600, None, None, None),
+            );
+            let mut quota = QuotaData::new();
+            for (name, percentage) in windows {
+                quota.add_model((*name).into(), None, *percentage, String::new());
+            }
+            account.quota = Some(quota);
+            account
+        };
+        let groups = AutoSwitchGroups::legacy(default_auto_switch_groups()
+            .into_iter()
+            .filter(|group| group.id == "g3_flash")
+            .collect());
+        let split = Some(AutoSwitchWindowThresholds { five_hour: 30, weekly: 5 });
+        let scope = AUTO_SWITCH_SCOPE_SELECTED_GROUPS;
+
+        // 5h 低于 5h 阈值即触发，即使周额度充足
+        let low_5h = account("current", &[("gemini-5h", 25), ("gemini-weekly", 90)]);
+        let trigger = evaluate_auto_switch_trigger(&low_5h, 0, scope, &groups, false, 0, split).unwrap();
+        assert_eq!(trigger.hit_groups[0].percentage, 25);
+        // 单阈值模式（threshold=10）下同一账号不触发
+        assert!(evaluate_auto_switch_trigger(&low_5h, 10, scope, &groups, false, 0, None).is_none());
+
+        // 周额度 8% 高于周阈值 5%，5h 充足：不触发
+        let ok = account("current", &[("gemini-5h", 80), ("gemini-weekly", 8)]);
+        assert!(evaluate_auto_switch_trigger(&ok, 0, scope, &groups, false, 0, split).is_none());
+        let low_weekly = account("current", &[("gemini-5h", 80), ("gemini-weekly", 4)]);
+        assert!(evaluate_auto_switch_trigger(&low_weekly, 0, scope, &groups, false, 0, split).is_some());
+
+        // 候选账号需各窗口都满足各自阈值
+        assert!(can_be_auto_switch_candidate(&ok, "x", 0, &groups, false, 0, split));
+        assert!(!can_be_auto_switch_candidate(&low_5h, "x", 0, &groups, false, 0, split));
+        let exhausted_weekly = account("c", &[("gemini-5h", 100), ("gemini-weekly", 0)]);
+        assert!(!can_be_auto_switch_candidate(&exhausted_weekly, "x", 0, &groups, false, 0, split));
+    }
+
+    #[test]
+    fn new_default_families_do_not_block_legacy_auto_switch_candidates() {
+        let reported = vec![AutoSwitchGroupQuota {
+            id: "claude_45".into(),
+            name: "Claude".into(),
+            percentage: 10,
+            ..Default::default()
+        }];
+        let groups = reported_auto_switch_groups(
+            AUTO_SWITCH_SCOPE_ANY_GROUP,
+            default_auto_switch_groups(),
+            &reported,
+        );
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].id, "claude_45");
+        let explicit = reported_auto_switch_groups(
+            AUTO_SWITCH_SCOPE_SELECTED_GROUPS,
+            default_auto_switch_groups(),
+            &reported,
+        );
+        assert!(explicit.iter().any(|group| group.id == "g4_carbon"));
+        assert!(!explicit.iter().any(|group| group.id == "g4_argon"));
+    }
+
+    #[test]
+    fn new_groups_keep_legacy_models_and_separate_new_versions() {
+        let groups = default_auto_switch_groups();
+        assert!(groups.iter().any(|group| group.id == "g3_pro"));
+        let carbon = groups.iter().find(|group| group.id == "g4_carbon").unwrap();
+        assert!(carbon.models.contains(&"gemini-4-carbon-high".into()));
+        assert_eq!(
+            normalize_model_for_group_match("gemini-4-carbon-high"),
+            "gemini-4-carbon"
+        );
+        assert!(!groups.iter().any(|group| group.id == "g4_argon"));
+        assert_eq!(
+            normalize_model_for_group_match("gemini-4-argon-high"),
+            "gemini-4-argon"
+        );
+        assert_ne!(
+            normalize_model_for_group_match("claude-sonnet-4-6"),
+            normalize_model_for_group_match("claude-sonnet-5-5-high")
+        );
+        let flash = groups.iter().find(|group| group.id == "g3_flash").unwrap();
+        assert!(flash.models.contains(&"gemini-4-hydrogen-xhigh".into()));
+        assert_eq!(
+            normalize_model_for_group_match("gemini-4-hydrogen-xhigh"),
+            "gemini-4-hydrogen"
+        );
+        assert_ne!(
+            normalize_model_for_group_match("gemini-3-flash"),
+            normalize_model_for_group_match("gemini-3.8-flash-high")
+        );
+        assert_ne!(
+            normalize_model_for_group_match("gemini-3.8-flash-high"),
+            normalize_model_for_group_match("gemini-4-hydrogen-xhigh")
+        );
+    }
+}
+
+#[cfg(test)]
+mod quota_alert_label_tests {
+    use super::quota_alert_platform_label;
+
+    /// Both Qoder realms raise alerts now; before this arm existed the title fell
+    /// through to "Antigravity IDE" in the OS notification.
+    #[test]
+    fn qoder_realms_are_not_labelled_as_antigravity() {
+        assert_eq!(quota_alert_platform_label("qoder"), "Qoder");
+        assert_eq!(quota_alert_platform_label("qoder_cn"), "Qoder CN");
+        assert_eq!(quota_alert_platform_label("antigravity"), "Antigravity IDE");
+        // Only the unknown case may fall back to the default platform.
+        assert_eq!(quota_alert_platform_label("qoder-typo"), "Antigravity IDE");
+    }
 }

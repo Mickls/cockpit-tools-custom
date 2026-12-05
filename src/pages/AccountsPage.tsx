@@ -1,6 +1,8 @@
+import { browserErrorKey } from '../services/authorizationBrowserService';
 import { openProxyManagement } from '../utils/proxyManagementNavigation'
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
 import { useDurableUiSetting } from '../hooks/useDurableUiSetting';
+import { formatAntigravityAutoSwitchQuotaReason } from '../utils/antigravitySwitchHistory';
 import { useLocalHistory, type LocalHistoryRead } from '../hooks/useLocalHistory';
 import { useAccountsOverviewFilterState } from '../hooks/useAccountsOverviewFilterState'
 import { useAccountFormLoad } from '../hooks/useAccountFormLoad'
@@ -31,13 +33,14 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccountLastUsed } from '../components/AccountLastUsed'
-import { AntigravityLaunchDialog } from '../components/AntigravityLaunchDialog'
+import { AntigravityAccountLaunchDialog as AntigravityLaunchDialog } from '../components/AntigravityAccountLaunchDialog'
 import { AntigravityAccountProxyButton } from '../components/antigravity/AntigravityAccountProxyButton'
 import { useAntigravityProxyStore } from '../stores/useAntigravityProxyStore'
 import { setAntigravityRuntimeTarget, type AntigravityLaunchClient, type AntigravityRuntimeTarget } from '../utils/antigravityRuntimeTarget'
 import { useAccountStore } from '../stores/useAccountStore'
 import * as accountService from '../services/accountService'
 import { AntigravityPostSwitchLaunchError } from '../utils/antigravitySwitchError'
+import { useAntigravityDesktopUsage } from '../hooks/useAntigravityDesktopUsage'
 import { Account } from '../types/account'
 import { Page } from '../types/navigation'
 import {
@@ -53,6 +56,9 @@ import { useMfaCountdown } from '../hooks/useMfaCountdown'
 import { useEnterConfirm } from '../hooks/useEnterConfirm'
 import { AntigravityGcpTosBadge } from '../components/AntigravityGcpTosBadge'
 import { AntigravityQuotaSection } from '../components/AntigravityQuotaSection'
+import { AntigravityAgyQuotaNotice, shouldShowCardAgyQuotaError } from '../components/antigravity/AntigravityAgyQuotaNotice'
+import { QuotaWindowCost } from '../components/QuotaWindowCost'
+import { isAntigravityAccountCostWindow, useAntigravityAccountWindowCosts } from '../hooks/useAntigravityAccountWindowCosts'
 import { useAntigravityRecycleJob } from '../hooks/useAntigravityRecycleJob'
 import { isAntigravityDeletionRefresh } from '../utils/accountSyncEvents'
 import {
@@ -216,6 +222,32 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     [accounts, quotaResetTick],
   )
   const currentAccount = currentAccountsByTarget[antigravityRuntimeTarget] ?? null
+  const showDesktopUsage = isWindowsRuntime()
+  const { usage: desktopUsage, failed: desktopUsageFailed } = useAntigravityDesktopUsage(showDesktopUsage)
+  const activeDesktopAccountIds = useMemo(
+    () => desktopUsage && new Set(desktopUsage.map(({ accountId }) => accountId)),
+    [desktopUsage],
+  )
+
+  const desktopMain = antigravityRuntimeTarget === 'antigravity'
+    ? desktopUsage?.find((usage) => usage.isDefault)
+    : undefined
+  const overviewCurrentAccountId = desktopMain?.accountId ?? currentAccount?.id ?? null
+  const renderDesktopUsage = (accountId: string) =>
+    desktopUsage?.filter((usage) => usage.accountId === accountId).map((usage) => {
+      const label = usage.isDefault
+        ? t('accounts.desktopInstanceUsage.main')
+        : t('accounts.desktopInstanceUsage.named', { name: usage.instanceName })
+      return (
+        <span
+          key={usage.instanceId}
+          className={`antigravity-instance-usage ${usage.isDefault ? 'is-main' : ''}`}
+          title={label}
+        >
+          {label}
+        </span>
+      )
+    }) ?? []
 
   // ─── 验证状态标记 ────────────────────────────────────────────────────
   // 优先读 disabled_reason（新版后端写入），没有则回退到验证历史（向后兼容）
@@ -720,6 +752,12 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   const getQuotaDisplayItems = (account: Account) =>
     getAntigravityQuotaDisplayItems(account, displayGroups)
 
+  const showAccountWindowCosts = showDesktopUsage && antigravityRuntimeTarget === 'antigravity'
+  const accountWindowCost = useAntigravityAccountWindowCosts(
+    showAccountWindowCosts,
+    showAccountWindowCosts ? accounts.map((account) => ({ accountId: account.id, items: getQuotaDisplayItems(account) })) : [],
+  )
+
   const getAvailableAICreditsDisplay = (account: Account): string => {
     const credits = account.quota?.credits || []
     if (credits.length === 0) return ''
@@ -1032,10 +1070,11 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
         sortBy,
         sortDirection,
         displayGroups,
-        currentAccountId: currentAccount?.id ?? null,
+        currentAccountId: overviewCurrentAccountId,
+        activeAccountIds: activeDesktopAccountIds,
         customSortOrderIndex,
       }),
-    [currentAccount?.id, displayGroups, sortBy, sortDirection, customSortOrderIndex]
+    [overviewCurrentAccountId, activeDesktopAccountIds, displayGroups, sortBy, sortDirection, customSortOrderIndex]
   )
 
   const availableTags = useMemo(() => collectAvailableAccountTags(accounts), [accounts])
@@ -1666,15 +1705,20 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       }
     } catch (e) {
       setAddStatus('error')
+      const reason = String(e).replace(/^Error:\s*/, '')
       setAddMessage(
-        t('messages.actionFailed', { action: label, error: String(e) })
+        t('messages.actionFailed', {
+          action: label,
+          error: reason.startsWith('AUTHORIZATION_BROWSER_') ? t(browserErrorKey(reason)) : String(e),
+        })
       )
     }
   }
 
-  const handleOAuthStart = async () => {
+  const handleOAuthStart = async (browserId: string | null) => {
     await runModalAction(t('modals.import.oauthAction'), async () => {
-      const account = await startOAuthLogin(buildAntigravityAccountNoteUpdate(oauthAccountNoteForm))
+      const start = pendingOAuthAccount ? accountService.startOAuthLogin : startOAuthLogin
+      const account = await start(buildAntigravityAccountNoteUpdate(oauthAccountNoteForm), browserId)
       await fetchAccounts()
       await fetchCurrentAccount(antigravityRuntimeTarget)
       await assignAccountsToAddTargetGroup([account])
@@ -1740,16 +1784,6 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     }
   }
 
-  const handlePendingOAuthStart = async () => {
-    if (!pendingOAuthAccount) return
-    await runModalAction(t('modals.import.oauthAction'), async () => {
-      const account = await accountService.startOAuthLogin(buildAntigravityAccountNoteUpdate(oauthAccountNoteForm))
-      await fetchAccounts()
-      await fetchCurrentAccount(antigravityRuntimeTarget)
-      await assignAccountsToAddTargetGroup([account])
-    })
-  }
-
   const handlePendingOAuthComplete = async () => {
     if (!pendingOAuthAccount) return
     await runModalAction(t('modals.import.oauthAction'), async () => {
@@ -1771,11 +1805,21 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   }
 
   const confirmLaunchSwitch = async (
-    client: AntigravityLaunchClient, launch: boolean, options?: accountService.AntigravityCliLaunchOptions,
+    client: AntigravityLaunchClient, launch: boolean, options?: accountService.AntigravityCliLaunchOptions, instanceId?: string,
   ) => {
     if (!launchAccountId) return
     setSwitching(launchAccountId)
     try {
+      if (client === 'antigravity' && instanceId && instanceId !== '__default__') {
+        await accountService.switchAntigravityDesktopInstance(launchAccountId, instanceId, launch)
+        setAntigravityRuntimeTarget(client)
+        const email = accounts.find((item) => item.id === launchAccountId)?.email
+        setMessage({ text: launch
+          ? t('messages.switched', { email: email ? maskAccountText(email) : t('common.unknown') })
+          : t('instances.messages.accountAppliesOnLaunch')
+        })
+        return
+      }
       if (client === 'cli') {
         const account = await accountService.switchAntigravityCli(launchAccountId, launch, options)
         setMessage({ text: t('messages.switched', { email: maskAccountText(account.email) }) })
@@ -1904,9 +1948,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       }
       return value.toFixed(2).replace(/\.?0+$/, '')
     }
-    const hitGroupText = (reason.hitGroups || [])
-      .map((group) => `${group.groupName}=${group.percentage}%`)
-      .join('、')
+    const quotaReason = formatAntigravityAutoSwitchQuotaReason(reason)
     const selectedGroupText = (reason.selectedGroupNames || []).join('、')
     const creditsThresholdText =
       reason.creditsEnabled && typeof reason.creditsThreshold === 'number'
@@ -1917,11 +1959,11 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       : '-'
     return t('accounts.switchHistory.autoReason', {
       rule: formatSwitchHistoryAutoRule(reason.rule),
-      quotaThreshold: reason.threshold,
+      quotaThreshold: quotaReason.quotaThreshold,
       creditsThreshold: creditsThresholdText,
       scope: formatSwitchHistoryAutoScope(reason.scopeMode),
       selectedGroups: selectedGroupText || '-',
-      hitGroups: hitGroupText || '-',
+      hitGroups: quotaReason.hitGroups || '-',
       currentCredits: currentCreditsText,
       candidates: reason.candidateCount ?? 0,
       defaultValue:
@@ -2674,6 +2716,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       modelItems={isList ? getAntigravityModelQuotaDisplayItems(account) : undefined}
       isList={isList}
       isNeedsReauth={isAccountNeedsReauth(account, verificationStatusMap)}
+      windowCost={showAccountWindowCosts ? (item) => accountWindowCost(account.id, item) : undefined}
       t={t}
     />
   );
@@ -2688,6 +2731,10 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       </div>
     )
   }
+
+  const renderAgyQuotaNotice = (account: Account) => (
+    <AntigravityAgyQuotaNotice check={account.agy_quota_check} openDetails={() => setShowErrorModal(account.id)} />
+  )
 
   const renderAccountTags = (account: Account) => {
     const tags = (account.tags ?? []).map((tag) => tag.trim()).filter(Boolean)
@@ -2708,7 +2755,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
 
   const renderGridCards = (items: Account[], groupKey?: string) =>
     items.map((account) => {
-      const isCurrent = currentAccount?.id === account.id
+      const isCurrent = overviewCurrentAccountId === account.id
       const tierBadge = getAntigravityTierBadge(account.quota)
       const accountTags = renderAccountTags(account)
       const availableCreditsDisplay = getAvailableAICreditsDisplay(account)
@@ -2718,6 +2765,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       const quotaError = account.quota_error
       const hasValidModels = Boolean(account.quota?.models && account.quota.models.length > 0)
       const isSpuriousSubscriptionError =
+        (!account.agy_quota_check?.error || account.agy_quota_check.fallback_succeeded) &&
         hasValidModels &&
         (quotaError?.reason === 'SUBSCRIPTION_REQUIRED' ||
           Boolean(quotaError?.message?.includes('valid license')))
@@ -2765,7 +2813,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
             <span className="account-email" title={maskAccountText(account.email)}>
               {maskAccountText(account.email)}
             </span>
-            {isCurrent && (
+            {isCurrent && !desktopMain && (
               <span className="current-tag">
                 {t('accounts.status.current')}
               </span>
@@ -2806,6 +2854,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
           </div>
 
           <div className="account-sub-line antigravity-account-meta-inline">
+            {renderDesktopUsage(account.id)}
             {renderAccountMetaActions(account)}
             {isPendingAntigravityAccount(account) && (
               <button type="button" className="btn btn-sm btn-outline" onClick={() => openPendingOAuthAccount(account)}>
@@ -2893,7 +2942,13 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
 
           {accountTags && <div className="card-tags">{accountTags}</div>}
           <div className="card-footer antigravity-card-footer">
-            <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={account.quota?.last_updated} createdAt={account.created_at} formatDate={formatDate} />
+            {renderAgyQuotaNotice(account)}
+            <div className="antigravity-agy-quota-refresh-meta">
+              <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={account.quota?.last_updated} createdAt={account.created_at} formatDate={formatDate} />
+              {account.agy_quota_check?.fallback_succeeded && account.quota?.queried_with_agy === false && (
+                <span>{t('accounts.agyQuota.legacySource')}</span>
+              )}
+            </div>
             <div className="card-actions">
               {isPendingAntigravityAccount(account) && (
                 <button
@@ -2905,7 +2960,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                   <Globe size={14} />
                 </button>
               )}
-              {(hasQuotaError || hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) && (
+              {(shouldShowCardAgyQuotaError(account.agy_quota_check) || hasQuotaError || hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) && (
                 <button
                   className="card-action-btn is-danger"
                   onClick={() =>
@@ -3064,7 +3119,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
 
     const renderCompactCards = (items: Account[]) =>
       items.map((account) => {
-        const isCurrent = currentAccount?.id === account.id
+        const isCurrent = overviewCurrentAccountId === account.id
         const tierBadge = getAntigravityTierBadge(account.quota)
         const credits = getAvailableAICreditsDisplay(account)
         const creditsText = credits === '' ? '' : `${t('common.shared.credits.availableAiCredits')}: ${credits}`
@@ -3210,6 +3265,17 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
               <Play size={12} />
             </button>
             <div className={styles.antigravityAccountMeta}>
+              {renderAgyQuotaNotice(account)}
+              {renderDesktopUsage(account.id)}
+              {showAccountWindowCosts && getQuotaDisplayItems(account).filter(isAntigravityAccountCostWindow).map((item) => {
+                const amount = accountWindowCost(account.id, item)
+                return amount === undefined ? null : (
+                  <span key={item.key} className={styles.quota}>
+                    <span className={styles.quotaGroupName}>{item.label}</span>
+                    <QuotaWindowCost amount={amount} t={t} />
+                  </span>
+                )
+              })}
               {creditsText && <span className={styles.antigravityCredits} title={creditsText}>{creditsText}</span>}
               <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={account.quota?.last_updated} createdAt={account.created_at} formatDate={formatDate} />
             </div>
@@ -3352,7 +3418,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
 
   const renderListRows = (items: Account[], groupKey?: string) =>
     items.map((account) => {
-      const isCurrent = currentAccount?.id === account.id
+      const isCurrent = overviewCurrentAccountId === account.id
       const tierBadge = getAntigravityTierBadge(account.quota)
       const accountTags = renderAccountTags(account)
       const accountNote = account.notes?.trim()
@@ -3361,6 +3427,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       const quotaError = account.quota_error
       const hasValidModels = Boolean(account.quota?.models && account.quota.models.length > 0)
       const isSpuriousSubscriptionError =
+        (!account.agy_quota_check?.error || account.agy_quota_check.fallback_succeeded) &&
         hasValidModels &&
         (quotaError?.reason === 'SUBSCRIPTION_REQUIRED' ||
           Boolean(quotaError?.message?.includes('valid license')))
@@ -3400,7 +3467,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                 <span className="account-email-text" title={maskAccountText(account.email)}>
                   {maskAccountText(account.email)}
                 </span>
-                {isCurrent && (
+                {isCurrent && !desktopMain && (
                   <span className="mini-tag current">
                     {t('accounts.status.current')}
                   </span>
@@ -3410,6 +3477,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                 )}
               </div>
               <div className="account-sub-line antigravity-account-meta-inline">
+                {renderDesktopUsage(account.id)}
                 {renderAccountMetaActions(account)}
                 {isPendingAntigravityAccount(account) && (
                   <button type="button" className="btn btn-sm btn-outline" onClick={() => openPendingOAuthAccount(account)}>
@@ -3529,6 +3597,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                   {t('common.shared.credits.availableAiCredits', 'Available AI Credits')}: {availableCreditsDisplay}
                 </span>
               </div>}
+              {renderAgyQuotaNotice(account)}
             </div>
           </td>
           <td>
@@ -3543,7 +3612,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                   <Globe size={16} />
                 </button>
               )}
-              {(hasQuotaError || hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) && (
+              {(shouldShowCardAgyQuotaError(account.agy_quota_check) || hasQuotaError || hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) && (
                 <button
                   className="action-btn is-danger"
                   onClick={() =>
@@ -3696,6 +3765,9 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     accountNotePasswordVisible,
     accountNoteSecretVisible,
     accounts,
+    showDesktopUsage,
+    desktopUsage,
+    desktopUsageFailed,
     activeAccountNoteEmail,
     activeAccountNoteForm,
     activeGroup: grouping.activeGroup,
@@ -3766,7 +3838,6 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     handleOAuthComplete,
     handleOAuthStart,
     handlePendingOAuthComplete,
-    handlePendingOAuthStart,
     handleRefresh,
     handleRefreshAll,
     handleRemoveFromGroup,
@@ -3906,8 +3977,8 @@ export function AccountsPage(props: AccountsPageProps) {
       initialClient={controller.antigravityRuntimeTarget}
       primaryLabel={() => controller.t('antigravityLaunch.switchAndLaunch')}
       onClose={closeLaunchDialog}
-      onLaunch={(client, options) => confirmLaunchSwitch(client, true, options)}
-      onSwitchOnly={(client) => confirmLaunchSwitch(client, false)}
+      onLaunch={(client, options, instanceId) => confirmLaunchSwitch(client, true, options, instanceId)}
+      onSwitchOnly={(client, instanceId) => confirmLaunchSwitch(client, false, undefined, instanceId)}
       onSyncStandaloneAcp={isWindowsRuntime() ? async () => {
         await accountService.syncAntigravityStandaloneAcp(launchAccount.id)
         controller.setMessage((current) => ({

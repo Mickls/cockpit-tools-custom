@@ -1,3 +1,4 @@
+import { ExternalAuthorizationAction } from '../authorization/ExternalAuthorizationAction';
 import { AccountOverviewToolbar } from '../AccountOverviewToolbar';
 import { ProviderAccountProxyButton } from '../codex/ProviderAccountProxyButton';
 import { isProviderProxyPlatform } from '../../utils/proxyManagementNavigation';
@@ -577,6 +578,8 @@ export function CodebuddySuiteAccountsSharedView<
   const renderUsageInfo = useCallback(
     (account: TAccount) => {
       const usage = platformConfig.getUsage(account);
+      const planBadge = resolvePlanKey(account);
+      const badgeClass = platformConfig.getPlanBadgeClass?.(planBadge, account) || resolveTierBadgeClass(planBadge);
       return (
         <DosageNotifyUsageStatus
           usage={usage}
@@ -584,6 +587,8 @@ export function CodebuddySuiteAccountsSharedView<
           accountLabel={maskAccountText(
             platformConfig.getDisplayEmail(account),
           )}
+          accountBadge={<span className={`diagnostic-dialog-badge tier-badge account-picker-plan ${badgeClass}`}
+            title={platformConfig.getPlanBadgeTitle?.(account) || planBadge}>{planBadge}</span>}
           normalText={t(`${platformConfig.usagePrefix}.usageNormal`, "正常")}
           abnormalText={t(
             `${platformConfig.usagePrefix}.usageAbnormal`,
@@ -598,13 +603,11 @@ export function CodebuddySuiteAccountsSharedView<
             "用量状态详情",
           )}
           accountText={t("common.shared.columns.account", "账号")}
-          confirmText={t("common.confirm", "确认")}
-          closeText={t("common.close", "关闭")}
           classPrefix={platformConfig.usagePrefix}
         />
       );
     },
-    [locale, maskAccountText, platformConfig, t],
+    [locale, maskAccountText, platformConfig, resolvePlanKey, resolveTierBadgeClass, t],
   );
 
   const getQuotaUpdatedAtMs = platformConfig.getQuotaUpdatedAtMs ?? getAccountQuotaUpdatedAtMs;
@@ -1709,51 +1712,27 @@ export function CodebuddySuiteAccountsSharedView<
                             )}
                           </p>
                         )}
-                        <div
-                          className={
-                            platformConfig.showOauthIncognitoOpenButton
-                              ? "zcode-oauth-window-actions"
-                              : undefined
-                          }
-                        >
-                          <button
-                            className="btn btn-primary btn-full"
-                            onClick={() =>
-                              void handleOpenOauthUrlWithMode(false)
-                            }
-                          >
-                            <Globe size={16} />
-                            {platformConfig.showOauthIncognitoOpenButton
-                              ? t(
-                                  "common.shared.oauth.normalWindow",
-                                  "打开授权窗口",
-                                )
-                              : platformConfig.oauthOpenButtonKey
-                                ? t(
-                                    platformConfig.oauthOpenButtonKey,
-                                    platformConfig.oauthOpenButtonDefault ??
-                                      "打开授权窗口",
-                                  )
-                                : t(
-                                    "common.shared.oauth.openBrowser",
-                                    "在浏览器中打开",
-                                  )}
-                          </button>
-                          {platformConfig.showOauthIncognitoOpenButton && (
-                            <button
-                              className="btn btn-secondary btn-full"
-                              onClick={() =>
-                                void handleOpenOauthUrlWithMode(true)
-                              }
-                            >
-                              <ShieldCheck size={16} />
-                              {t(
-                                "common.shared.oauth.incognitoWindow",
-                                "打开无痕授权窗口",
-                              )}
+                        <ExternalAuthorizationAction
+                          platform={platformKey}
+                          url={oauthUrl}
+                          label={!platformConfig.showOauthIncognitoOpenButton && platformConfig.oauthOpenButtonKey
+                            ? t(platformConfig.oauthOpenButtonKey, platformConfig.oauthOpenButtonDefault ?? t("common.shared.oauth.openBrowser"))
+                            : undefined}
+                        />
+                        {platformConfig.showOauthIncognitoOpenButton && (
+                          <div className="zcode-oauth-window-actions">
+                            <button type="button" className="btn btn-secondary btn-full"
+                              onClick={() => void handleOpenOauthUrlWithMode(false)}>
+                              <Globe size={16} />
+                              {t("common.shared.oauth.normalWindow")}
                             </button>
-                          )}
-                        </div>
+                            <button type="button" className="btn btn-secondary btn-full"
+                              onClick={() => void handleOpenOauthUrlWithMode(true)}>
+                              <ShieldCheck size={16} />
+                              {t("common.shared.oauth.incognitoWindow")}
+                            </button>
+                          </div>
+                        )}
                         {oauthPolling && (
                           <div className="add-status loading">
                             <RefreshCw size={16} className="loading-spinner" />
