@@ -6023,7 +6023,9 @@
       "serverList": "Servidores",
       "serverListLead": "Elige los destinos de sincronización (puedes seleccionar varios)",
       "serverCount": "{{count}} servidores",
-      "autoSyncBadge": "Automático"
+      "autoSyncBadge": "Automático",
+      "builtinOpenaiRelay": "Los chats existentes siguen funcionando (relé openai integrado)",
+      "builtinOpenaiRelayHint": "Al sincronizar una clave API de terceros, conserva el proveedor openai integrado y lo apunta al relé para que los chats existentes dejen de devolver 401. Al volver a ChatGPT se restablece."
     },
     "accounts": {
       "showRelayQuota": "Mostrar cuota relay",
@@ -8366,6 +8368,12 @@
     }
   },
   "codebuddyCli": {
+    "followTitle": "Seguimiento de cuenta en la terminal",
+    "followHint": "Opcional: el comando codebuddy sin argumentos en PowerShell usa la cuenta seleccionada en Cockpit. Las llamadas con argumentos siguen usando la CLI original. Desactívalo cuando quieras para eliminar el enlace.",
+    "followInstall": "Activar seguimiento en la terminal",
+    "followUninstall": "Desactivar seguimiento en la terminal",
+    "followEnabled": "Seguimiento en la terminal activado",
+    "followDisabled": "Seguimiento en la terminal no activado",
     "launchTitle": "Iniciar {{app}}",
     "launchDesktop": "Iniciar la aplicación de escritorio",
     "recheck": "Volver a comprobar",
@@ -10304,6 +10312,88 @@
       "fileOps": "Archivos L/E",
       "commands": "Comandos",
       "subagents": "Subagentes"
+    },
+    "tabs": {
+      "usage": "Uso de sesiones",
+      "calibration": "Capacidad de cuota"
+    },
+    "calibration": {
+      "scope": {
+        "tierLabel": "Nivel de plan",
+        "accountLabel": "Cuenta",
+        "auto": "Auto (Nivel más activo)",
+        "all": "Todos los niveles",
+        "allAccounts": "Todas las cuentas del nivel",
+        "resolved": "Alcance: {{tier}}"
+      },
+      "filters": {
+        "sinceLabel": "Inicio personalizado"
+      },
+      "actions": {
+        "toggleMask": "Ocultar correos de cuentas",
+        "mask": "Ocultar correos",
+        "unmask": "Mostrar correos"
+      },
+      "empty": {
+        "title": "Aún no hay historial de observaciones de cuota",
+        "desc": "Actualiza tus cuentas de Antigravity en Cockpit Tools mientras usas el IDE para correlacionar las caídas de cuota con el consumo local de tokens."
+      },
+      "attribution": {
+        "attributed": "El gasto de tokens se atribuye por cuenta según los intervalos de sesión de escritorio.",
+        "localPool": "Los registros locales de tokens se agrupan entre sesiones de Antigravity en este dispositivo; filtra por el nivel activo para máxima precisión."
+      },
+      "confidence": {
+        "high": "Confianza alta",
+        "medium": "Confianza media",
+        "low": "Muestra baja",
+        "lowHint": "La caída en esta ventana es pequeña ({{weeklyDrop}}% semanal / {{h5Drop}}% 5h). El redondeo entero puede ampliar la variación hasta consumir ≥15% semanal."
+      },
+      "era": {
+        "custom": "Ventana personalizada",
+        "current": "Ciclo {{index}} (Actual)",
+        "historical": "Ciclo {{index}}",
+        "now": "Ahora"
+      },
+      "kpi": {
+        "weeklyPool": "Grupo semanal 100% est. / cuenta",
+        "projectedFrom5h": "Ref. 5h×4: {{usd}}",
+        "h5Pool": "Grupo 5h 100% est. / cuenta",
+        "ratio5hWeekly": "Relación caída 5h / semanal: {{ratio}}×",
+        "no5hRatio": "Sin muestra de caída de 5h",
+        "windowSpend": "Gasto y caída de cuota en ventana",
+        "dropSummary": "-{{weekly}}% sem. · -{{h5}}% 5h · {{turns}} turnos",
+        "cacheMix": "Tasa de caché y proporción",
+        "mixObserved": "Mezcla observada ({{tokens}})",
+        "mixFallback": "Mezcla de referencia (90% caché / 9% ent. / 1% sal.)"
+      },
+      "sections": {
+        "modelCapacity": "Capacidad equivalente de tokens por modelo",
+        "modelCapacityHint": "Tarifas oficiales temporales ponderadas por tu caché activa",
+        "cycleHistory": "Historial de calibración por ciclo de reinicio",
+        "cycleCount": "{{count}} ciclos detectados",
+        "accounts": "Cuentas y observaciones de cuota",
+        "accountCount": "{{count}} en alcance / {{total}} total"
+      },
+      "columns": {
+        "model": "Modelo",
+        "blendedRate": "Tarifa mixta $/1M",
+        "weeklyCapacity": "100% semanal / cuenta",
+        "h5Capacity": "100% 5h / cuenta",
+        "remainingWeekly": "Restante est. (alcance)",
+        "cycle": "Ciclo",
+        "window": "Ventana temporal",
+        "drops": "Caída sem. / 5h",
+        "geminiSpend": "Gasto API Gemini",
+        "weeklyUsd": "USD semanal 100%",
+        "h5Usd": "USD 5h 100%",
+        "confidence": "Confianza",
+        "account": "Cuenta",
+        "tier": "Nivel",
+        "h5Remaining": "Restante 5h",
+        "weeklyRemaining": "Restante semanal",
+        "resetAt": "Reinicio semanal",
+        "windowDrop": "Caída en ventana"
+      }
     }
   },
   "t3code": {
