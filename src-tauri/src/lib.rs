@@ -1510,6 +1510,9 @@ pub fn run() {
             commands::codebuddy_cli::codebuddy_cli_remove_instance,
             commands::codebuddy_cli::codebuddy_cli_launch,
             commands::codebuddy_cli::codebuddy_cli_launch_command,
+            commands::codebuddy_cli::codebuddy_cli_terminal_follow_status,
+            commands::codebuddy_cli::codebuddy_cli_terminal_follow_install,
+            commands::codebuddy_cli::codebuddy_cli_terminal_follow_uninstall,
             commands::codebuddy_session::codebuddy_list_sessions,
             commands::codebuddy_session::codebuddy_list_session_overview,
             commands::codebuddy_session::workbuddy_rebind_workspace,
@@ -2007,6 +2010,7 @@ pub fn run() {
             commands::antigravity_token_usage::antigravity_get_token_usage_settings,
             commands::antigravity_token_usage::antigravity_set_token_usage_data_dir,
             commands::antigravity_token_usage::antigravity_set_rehydrate_enabled,
+            commands::antigravity_token_usage::antigravity_analyze_quota_capacity,
         ])
         .build(context)
         .expect("error while building tauri application");
