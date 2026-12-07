@@ -1030,6 +1030,8 @@ dependencies = [
  "futures",
  "futures-util",
  "h2",
+ "hkdf",
+ "hmac",
  "http-body-util",
  "hyper",
  "hyper-util",
@@ -1107,6 +1109,7 @@ dependencies = [
  "winreg 0.55.0",
  "wry",
  "yawc",
+ "zeroize",
  "zip",
  "zstd",
 ]
