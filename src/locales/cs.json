@@ -2866,6 +2866,7 @@
       "joiner": ", ​",
       "moreItems": "{{items}} ({{total}} položek)",
       "quotaReset": "Automatické probuzení při resetu kvóty",
+      "quotaResetCooldown": "Reset kvóty · minimální interval {{minutes}} min",
       "crontab": "Crontab: {{expr}}​",
       "daily": "Denně {{times}}{{suffix}}",
       "weekly": "Týdně {{days}} {{times}}{{suffix}}",
@@ -2948,6 +2949,7 @@
       "acpTokenLimit": "ACP používá limit výstupu nástroje CLI.",
       "transportClientless": "Probuzení bez klienta",
       "modelSelect": "Výběr modelu",
+      "targetNotListed": "Momentálně není v seznamu",
       "modelHint": "V rámci stejné skupiny kvót vyberte jeden model. Více modelů se spouští postupně.",
       "modelsEmpty": "Žádné doporučené modely",
       "accountSelect": "Výběr účtů",
@@ -2982,6 +2984,9 @@
       "crontabPreviewEmpty": "Zadejte platný crontab výraz",
       "weeklyQuotaResetOnly": "Probudit pouze po obnovení týdenní kvóty",
       "weeklyQuotaResetHint": "Každý vybraný účet se probudí po obnovení vlastní týdenní kvóty.",
+      "quotaResetCooldownLabel": "Minimální interval probuzení",
+      "quotaResetCooldownHint": "Minimální interval mezi probuzeními při běžném resetu kvóty: {{min}} minut. Nevztahuje se na týdenní reset.",
+      "quotaResetCooldownInvalid": "Zadejte celé číslo minut od {{min}} do {{max}}.",
       "timeWindowEnabled": "Povolit časové okno",
       "timeWindowHint": "Je-li povoleno, reset kvóty se spouští jen v okně; mimo něj se použijí pevné časy.",
       "timeWindow": "Okno resetu kvóty",
@@ -10394,6 +10399,24 @@
         "resetAt": "Týdenní reset",
         "windowDrop": "Pokles v okně"
       }
+    },
+    "forecast": {
+      "title": "Prognóza kvóty Antigravity",
+      "basis": "Účty Pro · ekvivalent tokenů Gemini 4 Hydrogen",
+      "assumptions": "Odhad vychází z využití Gemini, které lze přiřadit k účtům, za posledních 14 celých dnů v místním čase. Počítá s rovnoměrnou spotřebou a u každého období kvóty zohledňuje pouze příští nahlášený reset.",
+      "demand": "Odhadovaná spotřeba",
+      "covered": "Odhad pokryté spotřeby",
+      "statusCovered": "Známá kvóta stačí k pokrytí",
+      "statusUnknown": "Budoucí kvóta není známá",
+      "statusGap": "Odhadovaný nedostatek",
+      "todaySlots": "Dnes podle časových úseků",
+      "needHistory": "K odhadu spotřeby a jejího pokrytí je potřeba více údajů o využití přiřaditelném účtům Pro a pozorované změny v obou obdobích kvóty.",
+      "needQuota": "Aktuální hodnoty pětihodinové a týdenní kvóty účtů Pro nejsou dostupné.",
+      "failed": "Data pro prognózu kvóty se nepodařilo načíst.",
+      "splits": "Odhadovaný podíl jednotlivých účtů",
+      "resets": "Nahlášené resety",
+      "missingAccounts": "U některých účtů se nepodařilo potvrdit období kvóty.",
+      "shortReset": "Reset pětihodinové kvóty"
     }
   },
   "t3code": {

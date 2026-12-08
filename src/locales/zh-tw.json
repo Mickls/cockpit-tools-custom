@@ -2866,6 +2866,7 @@
       "joiner": "、",
       "moreItems": "{{items}} 等{{total}}項",
       "quotaReset": "配額重置自動喚醒",
+      "quotaResetCooldown": "配額重置 · 最小冷卻 {{minutes}} 分鐘",
       "crontab": "定時任務：{{expr}}",
       "daily": "每日 {{times}}{{suffix}}",
       "weekly": "每週 {{days}} {{times}}{{suffix}}",
@@ -2948,6 +2949,7 @@
       "acpTokenLimit": "ACP 採用 CLI 的輸出限制。",
       "transportClientless": "無用戶端喚醒",
       "modelSelect": "模型選擇",
+      "targetNotListed": "不在目前清單中",
       "modelHint": "同一配額組建議只選一個模型，多模型會依序觸發。",
       "modelsEmpty": "暫無推薦模型",
       "accountSelect": "帳號選擇",
@@ -2982,6 +2984,9 @@
       "crontabPreviewEmpty": "請輸入有效的 Crontab 表達式",
       "weeklyQuotaResetOnly": "僅在每週配額重置後喚醒",
       "weeklyQuotaResetHint": "每個所選帳號按自己的每週配額重置時間觸發。",
+      "quotaResetCooldownLabel": "最小喚醒冷卻時間",
+      "quotaResetCooldownHint": "一般配額重置喚醒之間的最短間隔，至少 {{min}} 分鐘；不適用於每週重置。",
+      "quotaResetCooldownInvalid": "請輸入 {{min}} 至 {{max}} 之間的整數分鐘。",
       "timeWindowEnabled": "啟用時段策略",
       "timeWindowHint": "啟用後，配額重置觸發僅在指定時段內執行；時段外使用固定時間觸發。",
       "timeWindow": "配額重置活躍視窗",
@@ -10394,6 +10399,24 @@
         "resetAt": "週重設時間",
         "windowDrop": "視窗內扣減"
       }
+    },
+    "forecast": {
+      "title": "Antigravity 配額預測",
+      "basis": "Pro 帳號 · Gemini 4 Hydrogen 等效 Token",
+      "assumptions": "根據最近 14 個完整本地日內可歸屬至帳號的 Gemini 用量估算。假設需求平均分布，每個配額時段只計入已回報的下一次重設。",
+      "demand": "預估需求",
+      "covered": "預估可涵蓋用量",
+      "statusCovered": "已知配額可涵蓋",
+      "statusUnknown": "後續配額未知",
+      "statusGap": "預估配額缺口",
+      "todaySlots": "今日各時段",
+      "needHistory": "需要更多可歸屬至 Pro 帳號的用量，以及兩個配額時段的變化紀錄，才能估算需求及可涵蓋用量。",
+      "needQuota": "目前沒有 Pro 帳號的 5 小時與每週配額讀值。",
+      "failed": "無法載入配額預測資料。",
+      "splits": "各帳號預估分擔量",
+      "resets": "已回報的重設",
+      "missingAccounts": "部分帳號的配額時段無法確認。",
+      "shortReset": "5 小時配額重設"
     }
   },
   "t3code": {

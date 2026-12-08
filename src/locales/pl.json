@@ -2866,6 +2866,7 @@
       "joiner": ", ​",
       "moreItems": "{{items}} ({{total}} pozycji)",
       "quotaReset": "Automatyczne wybudzanie przy resecie limitu",
+      "quotaResetCooldown": "Reset limitu · minimalny odstęp {{minutes}} min",
       "crontab": "Crontab: {{expr}}​",
       "daily": "Codziennie {{times}}{{suffix}}",
       "weekly": "Tygodniowo {{days}} {{times}}{{suffix}}",
@@ -2948,6 +2949,7 @@
       "acpTokenLimit": "ACP stosuje limit wyjścia interfejsu CLI.",
       "transportClientless": "Bez klienta",
       "modelSelect": "Wybór modelu",
+      "targetNotListed": "Aktualnie poza listą",
       "modelHint": "W tej samej grupie limitu wybierz jeden model. Wiele modeli uruchamia się kolejno.",
       "modelsEmpty": "Brak polecanych modeli",
       "accountSelect": "Wybór kont",
@@ -2982,6 +2984,9 @@
       "crontabPreviewEmpty": "Wpisz prawidłowe wyrażenie Crontab",
       "weeklyQuotaResetOnly": "Wybudzaj tylko po zresetowaniu tygodniowego limitu",
       "weeklyQuotaResetHint": "Każde wybrane konto zostanie wybudzone po zresetowaniu jego tygodniowego limitu.",
+      "quotaResetCooldownLabel": "Minimalny odstęp wybudzania",
+      "quotaResetCooldownHint": "Minimalny odstęp między wybudzeniami przy zwykłym resecie limitu: {{min}} minut. Nie dotyczy resetów tygodniowych.",
+      "quotaResetCooldownInvalid": "Wpisz całkowitą liczbę minut od {{min}} do {{max}}.",
       "timeWindowEnabled": "Włącz okno czasowe",
       "timeWindowHint": "Po włączeniu reset limitu działa tylko w oknie; poza nim używane są stałe godziny.",
       "timeWindow": "Okno resetu limitu",
@@ -10394,6 +10399,24 @@
         "resetAt": "Reset tygodniowy",
         "windowDrop": "Spadek w oknie"
       }
+    },
+    "forecast": {
+      "title": "Prognoza limitu Antigravity",
+      "basis": "Konta Pro · tokeny w przeliczeniu na Gemini 4 Hydrogen",
+      "assumptions": "Szacunek opiera się na użyciu Gemini, które można przypisać do kont, z ostatnich 14 pełnych dni według czasu lokalnego. Zakłada równomierne zużycie i uwzględnia tylko najbliższy zgłoszony reset dla każdego okresu limitu.",
+      "demand": "Szacowane zapotrzebowanie",
+      "covered": "Szacowane pokrycie",
+      "statusCovered": "Znany limit pozwala pokryć zapotrzebowanie",
+      "statusUnknown": "Przyszły limit nieznany",
+      "statusGap": "Szacowany niedobór",
+      "todaySlots": "Dziś według przedziałów czasowych",
+      "needHistory": "Do oszacowania zapotrzebowania i jego pokrycia potrzeba więcej danych o użyciu przypisanym do kont Pro oraz obserwacji zmian w obu okresach limitu.",
+      "needQuota": "Brak aktualnych danych o limitach 5-godzinnych i tygodniowych dla kont Pro.",
+      "failed": "Nie udało się wczytać danych prognozy limitu.",
+      "splits": "Szacowany udział poszczególnych kont",
+      "resets": "Zgłoszone resety",
+      "missingAccounts": "Nie udało się potwierdzić okresów limitu dla niektórych kont.",
+      "shortReset": "Reset limitu 5-godzinnego"
     }
   },
   "t3code": {

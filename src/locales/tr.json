@@ -2866,6 +2866,7 @@
       "joiner": ", ​",
       "moreItems": "{{items}} ({{total}} öğe)",
       "quotaReset": "Kota sıfırlandığında otomatik uyandır",
+      "quotaResetCooldown": "Kota sıfırlama · en kısa aralık {{minutes}} dk",
       "crontab": "Crontab: {{expr}}​",
       "daily": "Günlük {{times}}{{suffix}}",
       "weekly": "Haftalık {{days}} {{times}}{{suffix}}",
@@ -2948,6 +2949,7 @@
       "acpTokenLimit": "ACP, CLI çıktı sınırını kullanır.",
       "transportClientless": "İstemcisiz uyandırma",
       "modelSelect": "Model seçimi",
+      "targetNotListed": "Şu anda listede yok",
       "modelHint": "Aynı kota grubu için tek bir model seçin. Birden fazla model sırayla tetiklenir.",
       "modelsEmpty": "Önerilen model yok",
       "accountSelect": "Hesap seçimi",
@@ -2982,6 +2984,9 @@
       "crontabPreviewEmpty": "Lütfen geçerli bir Crontab ifadesi girin",
       "weeklyQuotaResetOnly": "Yalnızca haftalık kota sıfırlandıktan sonra uyandır",
       "weeklyQuotaResetHint": "Seçilen her hesap, kendi haftalık kotası sıfırlandıktan sonra uyandırılır.",
+      "quotaResetCooldownLabel": "En kısa uyandırma aralığı",
+      "quotaResetCooldownHint": "Normal kota sıfırlama uyandırmaları arasındaki en kısa süre: {{min}} dakika. Haftalık sıfırlamalar için geçerli değildir.",
+      "quotaResetCooldownInvalid": "{{min}} ile {{max}} arasında tam sayı dakika girin.",
       "timeWindowEnabled": "Zaman penceresini etkinleştir",
       "timeWindowHint": "Etkinleştirildiğinde, kota sıfırlama tetikleyicileri yalnızca pencere içinde çalışır; dışındakiler sabit zamanları kullanır.",
       "timeWindow": "Kota sıfırlama aktif penceresi",
@@ -10394,6 +10399,24 @@
         "resetAt": "Haftalık Sıfırlama",
         "windowDrop": "Aralık Düşüşü"
       }
+    },
+    "forecast": {
+      "title": "Antigravity kota tahmini",
+      "basis": "Pro hesaplar · Gemini 4 Hydrogen eşdeğeri belirteçler",
+      "assumptions": "Tahmin, yerel saate göre son 14 tam günde hesaplarla ilişkilendirilebilen Gemini kullanımına dayanır. Talebin eşit dağıldığı varsayılır ve her kota dönemi için yalnızca bildirilen bir sonraki sıfırlama hesaba katılır.",
+      "demand": "Tahmini talep",
+      "covered": "Tahmini karşılanan miktar",
+      "statusCovered": "Bilinen kotayla karşılanabilir",
+      "statusUnknown": "Gelecekteki kota bilinmiyor",
+      "statusGap": "Tahmini açık",
+      "todaySlots": "Bugün zaman aralıklarına göre",
+      "needHistory": "Talep ve karşılanabilecek miktarı tahmin etmek için Pro hesaplarla ilişkilendirilebilen daha fazla kullanım verisi ve her iki kota dönemindeki değişikliklere ilişkin gözlemler gerekir.",
+      "needQuota": "Pro hesaplarının güncel 5 saatlik ve haftalık kota değerleri kullanılamıyor.",
+      "failed": "Kota tahmini verileri yüklenemedi.",
+      "splits": "Hesapların tahmini katkıları",
+      "resets": "Bildirilen sıfırlamalar",
+      "missingAccounts": "Bazı hesapların kota dönemleri doğrulanamadı.",
+      "shortReset": "5 saatlik kota sıfırlaması"
     }
   },
   "t3code": {

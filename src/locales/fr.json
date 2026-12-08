@@ -2866,6 +2866,7 @@
       "joiner": ", ​",
       "moreItems": "{{items}} ({{total}} éléments)",
       "quotaReset": "Réveil au reset de quota",
+      "quotaResetCooldown": "Réinitialisation du quota · délai minimal {{minutes}} min",
       "crontab": "Crontab : {{expr}}",
       "daily": "Quotidien {{times}}{{suffix}}",
       "weekly": "Hebdomadaire {{days}} {{times}}{{suffix}}",
@@ -2948,6 +2949,7 @@
       "acpTokenLimit": "ACP applique la limite de sortie de la CLI.",
       "transportClientless": "Sans client",
       "modelSelect": "Sélection de modèles",
+      "targetNotListed": "Ne figure pas dans la liste actuelle",
       "modelHint": "Dans le même groupe de quota, choisissez un modèle. Plusieurs modèles se déclenchent en séquence.",
       "modelsEmpty": "Aucun modèle recommandé",
       "accountSelect": "Sélection de comptes",
@@ -2982,6 +2984,9 @@
       "crontabPreviewEmpty": "Veuillez entrer une expression Crontab valide",
       "weeklyQuotaResetOnly": "Réveiller uniquement après la réinitialisation du quota hebdomadaire",
       "weeklyQuotaResetHint": "Chaque compte sélectionné est réveillé après la réinitialisation de son propre quota hebdomadaire.",
+      "quotaResetCooldownLabel": "Délai minimal entre réveils",
+      "quotaResetCooldownHint": "Intervalle minimal entre les réveils après réinitialisation ordinaire du quota : {{min}} minutes. Hors réinitialisations hebdomadaires.",
+      "quotaResetCooldownInvalid": "Saisissez un nombre entier de minutes entre {{min}} et {{max}}.",
       "timeWindowEnabled": "Activer la fenêtre horaire",
       "timeWindowHint": "Quand activé, le reset de quota ne se déclenche que dans la fenêtre ; sinon heures fixes.",
       "timeWindow": "Fenêtre active de reset de quota",
@@ -10394,6 +10399,24 @@
         "resetAt": "Réinitialisation hebdo",
         "windowDrop": "Baisse fenêtre"
       }
+    },
+    "forecast": {
+      "title": "Prévision de quota Antigravity",
+      "basis": "Comptes Pro · jetons en équivalent Gemini 4 Hydrogen",
+      "assumptions": "L’estimation repose sur l’utilisation de Gemini attribuable à un compte au cours des 14 derniers jours complets, en heure locale. Elle suppose une demande uniforme et ne tient compte que de la prochaine réinitialisation signalée pour chaque fenêtre de quota.",
+      "demand": "Demande estimée",
+      "covered": "Couverture estimée",
+      "statusCovered": "Quota connu suffisant",
+      "statusUnknown": "Quota futur inconnu",
+      "statusGap": "Déficit estimé",
+      "todaySlots": "Aujourd’hui par plage horaire",
+      "needHistory": "Il faut davantage de données d’utilisation attribuables aux comptes Pro et des variations observées dans les deux fenêtres de quota pour estimer la demande et sa couverture.",
+      "needQuota": "Aucun relevé actuel n’est disponible pour les quotas de 5 heures et les quotas hebdomadaires des comptes Pro.",
+      "failed": "Impossible de charger les données de prévision du quota.",
+      "splits": "Contributions estimées par compte",
+      "resets": "Réinitialisations signalées",
+      "missingAccounts": "Certaines fenêtres de quota n’ont pas pu être confirmées.",
+      "shortReset": "Réinitialisation du quota de 5 h"
     }
   },
   "t3code": {

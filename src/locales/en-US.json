@@ -3111,6 +3111,7 @@
       "joiner": ", ",
       "moreItems": "{{items}} ({{total}} items)",
       "quotaReset": "Quota reset auto wakeup",
+      "quotaResetCooldown": "Quota reset · minimum cooldown {{minutes}} min",
       "crontab": "Crontab: {{expr}}",
       "daily": "Daily {{times}}{{suffix}}",
       "weekly": "Weekly {{days}} {{times}}{{suffix}}",
@@ -3193,6 +3194,7 @@
       "acpTokenLimit": "ACP uses the CLI’s output limit.",
       "transportClientless": "Clientless wakeup",
       "modelSelect": "Model selection",
+      "targetNotListed": "Not currently listed",
       "modelHint": "For the same quota group, choose one model. Multiple models trigger in sequence.",
       "modelsEmpty": "No recommended models",
       "accountSelect": "Account selection",
@@ -3227,6 +3229,9 @@
       "crontabPreviewEmpty": "Please enter a valid Crontab expression",
       "weeklyQuotaResetOnly": "Wake only after weekly quota resets",
       "weeklyQuotaResetHint": "Each selected account wakes after its own weekly quota resets.",
+      "quotaResetCooldownLabel": "Minimum wakeup cooldown",
+      "quotaResetCooldownHint": "Minimum time between ordinary quota-reset wakeups. At least {{min}} minutes; does not apply to weekly resets.",
+      "quotaResetCooldownInvalid": "Enter a whole number of minutes from {{min}} to {{max}}.",
       "timeWindowEnabled": "Enable time window",
       "timeWindowHint": "When enabled, quota reset triggers only within the window; outside uses fixed times.",
       "timeWindow": "Quota reset active window",
@@ -10695,6 +10700,24 @@
         "resetAt": "Weekly Reset",
         "windowDrop": "Window Drop"
       }
+    },
+    "forecast": {
+      "title": "Antigravity quota forecast",
+      "basis": "Pro accounts · Gemini 4 Hydrogen-equivalent tokens",
+      "assumptions": "Uses attributable Gemini usage from the last 14 full local days. The estimate spreads demand evenly and uses only the next reset reported for each quota window.",
+      "demand": "Estimated demand",
+      "covered": "Estimated covered amount",
+      "statusCovered": "Covered with known quota",
+      "statusUnknown": "Future quota unknown",
+      "statusGap": "Estimated shortfall",
+      "todaySlots": "Today by time window",
+      "needHistory": "More attributable Pro usage and observed changes in both quota windows are needed to estimate demand and coverage.",
+      "needQuota": "Current 5-hour and weekly readings are unavailable for the Pro accounts.",
+      "failed": "Could not load quota forecast data.",
+      "splits": "Estimated account contributions",
+      "resets": "Reported resets",
+      "missingAccounts": "Some account windows could not be confirmed.",
+      "shortReset": "5-hour reset"
     }
   },
   "antigravity": {
