@@ -4,8 +4,33 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const { validateIdentity, TARGETS, verifySignature, aggregate } = require('./custom-release.cjs');
+const { validateIdentity, TARGETS, verifySignature, aggregate, prepare } = require('./custom-release.cjs');
 const { REPO } = require('./custom-repository.cjs');
+
+test('preparing a custom version keeps the Cargo workspace lock consistent without changing dependencies', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'custom-prepare-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'src-tauri'));
+  for (const file of ['package.json', 'package-lock.json', 'Cargo.lock', 'src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json']) {
+    fs.copyFileSync(path.join(__dirname, '../..', file), path.join(root, file));
+  }
+  const original = fs.readFileSync(path.join(root, 'Cargo.lock'), 'utf8');
+  const identity = { version: '2.0.9999', commit: 'a'.repeat(40), upstreamCommit: 'b'.repeat(40),
+    publishedAt: '2026-12-10T00:00:00Z', releaseNotes: 'Test release' };
+  prepare(root, identity);
+  const prepared = fs.readFileSync(path.join(root, 'Cargo.lock'), 'utf8');
+  assert.ok(prepared.includes('name = "cockpit-tools"\nversion = "2.0.9999"'));
+  assert.equal(prepared.replace('name = "cockpit-tools"\nversion = "2.0.9999"',
+    original.match(/name = "cockpit-tools"\nversion = "[^"]+"/)[0]), original);
+  assert.match(fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8'), /^version = "2\.0\.9999"$/m);
+  prepare(root, identity);
+  assert.equal(fs.readFileSync(path.join(root, 'Cargo.lock'), 'utf8'), prepared);
+  for (const invalid of [original.replace('name = "cockpit-tools"', 'name = "missing-desktop"'),
+    original + '\n[[package]]\nname = "cockpit-tools"\nversion = "1.0.0"\n']) {
+    fs.writeFileSync(path.join(root, 'Cargo.lock'), invalid);
+    assert.throws(() => prepare(root, identity), /exactly one cockpit-tools/);
+  }
+});
 
 function signatureFixture(data) {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
