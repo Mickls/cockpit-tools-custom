@@ -19,6 +19,15 @@ function validateIdentity(identity) {
 }
 function prepare(root, identity) {
   validateIdentity(identity);
+  // Cargo resolves the whole workspace even when building only cockpit-cli.
+  // Keep the local desktop package in sync without re-resolving dependencies.
+  const cargoLockPath = path.join(root, 'Cargo.lock');
+  const cargoLock = fs.readFileSync(cargoLockPath, 'utf8');
+  const desktopEntry = /(\[\[package\]\]\r?\nname = "cockpit-tools"\r?\nversion = ")[^"]+("\r?\n)/g;
+  if ([...cargoLock.matchAll(desktopEntry)].length !== 1) {
+    throw new Error('Expected exactly one cockpit-tools package in Cargo.lock');
+  }
+  const preparedCargoLock = cargoLock.replace(desktopEntry, (_, prefix, suffix) => prefix + identity.version + suffix);
   const pkgPath = path.join(root, 'package.json');
   const pkg = readJson(pkgPath); pkg.version = identity.version; writeJson(pkgPath, pkg);
   const lockPath = path.join(root, 'package-lock.json');
@@ -31,6 +40,7 @@ function prepare(root, identity) {
   writeJson(confPath, conf);
   const cargoPath = path.join(root, 'src-tauri/Cargo.toml');
   fs.writeFileSync(cargoPath, fs.readFileSync(cargoPath, 'utf8').replace(/^version\s*=\s*"[^"]+"/m, `version = "${identity.version}"`));
+  fs.writeFileSync(cargoLockPath, preparedCargoLock);
   writeJson(path.join(root, 'custom-release.json'), identity);
   fs.writeFileSync(path.join(root, 'release-notes.md'), identity.releaseNotes || require('./custom-notes.cjs').collectNotes(root, identity));
 }
