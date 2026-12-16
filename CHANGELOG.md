@@ -10,6 +10,163 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-15
+
+### Added
+
+- **Account tours** start on your first visit to each platform, even if you already have accounts. They highlight where to add an account, choose a sign-in method and switch or launch. Replay from the question mark beside Add, or use the manual to resume a tour or turn off automatic tours.
+- On Windows, edit a **Codex instance** to copy a WSL command that gives the CLI its own sign-in and session directory. Desktop WSL connections are unchanged. [#3705](https://github.com/jlcodes99/cockpit-tools/issues/3705)
+- **Antigravity CLI** can launch with a separate sign-in for each account. Run accounts in parallel with their own settings and history while keeping the desktop and default CLI sign-ins unchanged. [#3686](https://github.com/jlcodes99/cockpit-tools/pull/3686)
+- **Codex API Service** includes an upgrade check script that detects likely database rebuilds and checks when the local models endpoint is ready. [#3696](https://github.com/jlcodes99/cockpit-tools/pull/3696)
+
+### Changed
+
+- With **background updates** enabled, the sidebar shows download progress. Automatic pop-ups now wait until the update is ready to install on restart. [#3700](https://github.com/jlcodes99/cockpit-tools/issues/3700)
+- The **Antigravity desktop** switch dialog explains when the running client picks up a new sign-in and what to check if the project list appears empty. [#3698](https://github.com/jlcodes99/cockpit-tools/issues/3698) [#3704](https://github.com/jlcodes99/cockpit-tools/issues/3704)
+- In **Codex**, choose an account in Quota & Usage before sending the first message in a new chat.
+- Documented how **Codex API Service** clients can handle a replacement Responses stream ID when the upstream changes before output begins. [#3684](https://github.com/jlcodes99/cockpit-tools/issues/3684)
+
+### Fixed
+
+- **Codex automatic quick repair** now keeps the latest three identifiable automatic repair backups per instance after a successful repair. Backup management shows session repair storage and reclaimable space. The dedicated cleanup action preserves manual backups and older backups of unknown origin. [#3711](https://github.com/jlcodes99/cockpit-tools/issues/3711)
+- Fixed update download retries when URLs contain signature, checksum or network keywords. [#3712](https://github.com/jlcodes99/cockpit-tools/pull/3712)
+- Codex now shows only the reasoning levels reported by Antigravity and WorkBuddy. Switching to a model without a reasoning selector, such as Orchestrator, no longer fails because of a previous model’s effort setting.
+- Proxy setup now prompts you to add a proxy once Mihomo is ready. The onboarding toggle label wraps more evenly in narrow windows.
+- **Codex with Antigravity or WorkBuddy** remembers measured context windows across restarts in API Service and individual instances. Switching models no longer triggers early compaction just because an older measurement fell out of recent history.
+- **Codex** can recover a summary from messages when WorkBuddy or Antigravity encounters a shortened history with completed tool calls. Switching back to GPT no longer blocks a new question over those calls or forwards their arguments and results. [#3699](https://github.com/jlcodes99/cockpit-tools/issues/3699)
+- **Antigravity** marks explicit service suspensions for terms violations in the account list even when quota data is available. [#3701](https://github.com/jlcodes99/cockpit-tools/issues/3701)
+- Fixed **2FA** backup JSON and migration QR SVG exports failing after a save location was selected in the desktop app. [#3707](https://github.com/jlcodes99/cockpit-tools/issues/3707)
+- Fixed copying reopened **Codex** sessions to another instance on Windows when the same file was recorded with a different path prefix. [#3706](https://github.com/jlcodes99/cockpit-tools/issues/3706) [#3708](https://github.com/jlcodes99/cockpit-tools/pull/3708)
+- **Codex** instance sync skips identical conversations and repairs only the index when needed, avoiding repeated backups and copies. [#3709](https://github.com/jlcodes99/cockpit-tools/pull/3709)
+- Hidden or minimized windows now release queued scrollbar scans and refresh the current page when restored. [#3702](https://github.com/jlcodes99/cockpit-tools/issues/3702) [#3703](https://github.com/jlcodes99/cockpit-tools/pull/3703)
+- Fixed scheduled messages failing immediately in **Codex with Antigravity** and blocking subsequent replies in the same conversation. Manual follow-ups no longer resubmit unanswered scheduled messages, even when tool declarations appear between turns. New questions with tool declarations can continue after an earlier response expires.
+- **WorkBuddy and Antigravity in Codex** now accept collaboration tools with encrypted fields and the Codex `functions.exec` grammar after a model switch. Incompatible schemas now identify the affected tool and field. [#3697](https://github.com/jlcodes99/cockpit-tools/issues/3697)
+- Fixed **Codex** showing “Custom” when a wrapped desktop resume request kept a model that was removed after a provider switch. [#3666](https://github.com/jlcodes99/cockpit-tools/issues/3666)
+- **Codex API Service** now identifies unsupported capabilities when no compatible backup account is available. If the upstream rejects a tool, the original error and parameter are preserved. [#3627](https://github.com/jlcodes99/cockpit-tools/issues/3627)
+- **Antigravity in Codex** now receives text and screenshots from a single tool result together, reducing the wait between screen actions. Device operations use the tools exposed by Codex when available.
+- **Antigravity in Codex** now sends workspace operations to Codex even in full-access mode. File reads, searches, edits and commands appear in the conversation’s expandable activity history. Dedicated instances and the local API Service both follow the current chat’s permissions.
+- **Codex output speed** now pairs WorkBuddy and Antigravity token totals with generation time across tool calls. Older records without matching timing no longer inflate the displayed speed.
+- **Codex with Antigravity or WorkBuddy** now honors the stream idle timeout during generation. Plan changes count as progress, long pauses show a waiting indicator, and unexpected CLI disconnects are reported separately from timeouts. [#3691](https://github.com/jlcodes99/cockpit-tools/issues/3691)
+- On **Windows**, reopening the main window after a WebView2 browser process exit now restores its content. [#3695](https://github.com/jlcodes99/cockpit-tools/pull/3695) [#3694](https://github.com/jlcodes99/cockpit-tools/issues/3694)
+- **Proxy Manager** now checks both TCP and UDP before selecting a local port, avoiding startup timeouts during latency tests. [#3689](https://github.com/jlcodes99/cockpit-tools/pull/3689) [#3688](https://github.com/jlcodes99/cockpit-tools/issues/3688)
+- Reduced HTTP 403 errors during background **Claude Desktop** usage refreshes. [#3692](https://github.com/jlcodes99/cockpit-tools/pull/3692)
+- Fixed **Codex API Service** returning an empty success for non-streaming requests when the upstream ended incomplete with no output, usage or reason. [#3685](https://github.com/jlcodes99/cockpit-tools/issues/3685)
+- **Codex request details** now show the final gateway error alongside the last upstream attempt when their status or error code differs. [#3693](https://github.com/jlcodes99/cockpit-tools/issues/3693)
+- **Codex SSH sync** no longer waits indefinitely on a finished thread in an error state. Active threads still defer the restart. [#3687](https://github.com/jlcodes99/cockpit-tools/pull/3687)
+
+## [1.6.1] - 2026-12-14
+
+### Added
+
+- **Codex** can optionally switch accounts during active tasks. Cancel the countdown or wait for idle, resume interrupted tasks together, and see the outcome for each conversation. Switching during tasks is off by default. [#3664](https://github.com/jlcodes99/cockpit-tools/pull/3664) [#3662](https://github.com/jlcodes99/cockpit-tools/issues/3662)
+- **Antigravity automatic switching and Codex API Service** can prioritize the earliest weekly quota reset. [#3648](https://github.com/jlcodes99/cockpit-tools/issues/3648)
+- GPT-6.3 Astra is now available in **Codex** benchmark and wake-up presets. [#3673](https://github.com/jlcodes99/cockpit-tools/issues/3673)
+
+### Changed
+
+- **Antigravity** sorts large account lists faster. [#3678](https://github.com/jlcodes99/cockpit-tools/pull/3678)
+- The **Antigravity** activity heatmap now has month labels and keyboard navigation. [#3679](https://github.com/jlcodes99/cockpit-tools/pull/3679)
+- **WorkBuddy** quota and current-account refresh intervals can be set up to seven days. [#3669](https://github.com/jlcodes99/cockpit-tools/issues/3669)
+- **WorkBuddy and Antigravity in Codex** now receive guidance to share a brief plan and progress updates during multi-step tasks in both the API Service and dedicated instances. Simple questions and requests for only the final result get a direct answer.
+
+### Fixed
+
+- Fixed excessive context growth when **WorkBuddy** viewed images returned by tools. [#3682](https://github.com/jlcodes99/cockpit-tools/issues/3682)
+- Fixed missing tool screenshots in **Antigravity**.
+- Improved context usage reporting for multi-step **Antigravity** tasks to reduce stale readings when resuming a conversation. [#3680](https://github.com/jlcodes99/cockpit-tools/issues/3680)
+- Fixed interrupted conversations when WorkBuddy or Antigravity passed integer tool arguments as quoted numbers.
+- Fixed HTTP 400 errors when **Codex** dispatched tasks to WorkBuddy and Antigravity subagents using a different model. [#3681](https://github.com/jlcodes99/cockpit-tools/issues/3681)
+- Fixed **WorkBuddy and Antigravity** rejecting tool definitions with regular expressions or URI constraints. [#3667](https://github.com/jlcodes99/cockpit-tools/issues/3667)
+- Fixed **T3 Code** sending compatibility aliases to direct third-party Responses providers. [#3674](https://github.com/jlcodes99/cockpit-tools/issues/3674)
+- Improved model selection when resuming **Codex** conversations after a provider change. [#3666](https://github.com/jlcodes99/cockpit-tools/issues/3666)
+- Improved local project recovery after **Codex** account switches. [#3671](https://github.com/jlcodes99/cockpit-tools/issues/3671)
+- Fixed detection of the main process in recent versions of **Codex** on macOS. [#3663](https://github.com/jlcodes99/cockpit-tools/pull/3663) [#3659](https://github.com/jlcodes99/cockpit-tools/issues/3659) [#3658](https://github.com/jlcodes99/cockpit-tools/issues/3658)
+- Fixed stale group counts and filter results after **Codex** account group changes. [#3670](https://github.com/jlcodes99/cockpit-tools/pull/3670)
+- Fixed **Antigravity** mixing five-hour and weekly quotas in older records. [#3676](https://github.com/jlcodes99/cockpit-tools/pull/3676)
+- Fixed missed **Antigravity** wake-ups after Gemini 4 Neon weekly quota resets. [#3660](https://github.com/jlcodes99/cockpit-tools/pull/3660)
+- Fixed older queries overwriting newly synchronized **Antigravity** session usage. [#3677](https://github.com/jlcodes99/cockpit-tools/pull/3677)
+- Improved startup responsiveness when macOS restores the app at login. [#3626](https://github.com/jlcodes99/cockpit-tools/pull/3626)
+- Fixed general settings autosave in development mode. [#3665](https://github.com/jlcodes99/cockpit-tools/pull/3665)
+- Fixed **2FA** codes being generated with default settings when supplied parameters were invalid. [#3612](https://github.com/jlcodes99/cockpit-tools/pull/3612)
+- Fixed stale version information during quota refreshes after upgrading **Antigravity CLI** on Windows when launched through a `.cmd` or `.bat` script. [#3643](https://github.com/jlcodes99/cockpit-tools/pull/3643)
+- Fixed premature context compaction in **Codex** when the provider gateway reduced the context window of GPT-6.3 Astra and other supported models to 128,000 tokens.
+- **Codex** now uses the tool search support reported by third-party Chat and Responses providers when fetching models. Tool search is restored when all eligible routes for a model support it.
+- Fixed an issue where **WorkBuddy and Antigravity** could interrupt a Codex conversation by rejecting tools found through search as unknown.
+- Fixed an issue where selecting a model for one **WorkBuddy** subagent in Codex could interrupt the entire parallel batch and cause a 409 error on the next request.
+- Fixed an issue where restarting the **API Service** could reset tool settings and select an unsupported reasoning level for WorkBuddy or Antigravity models in Codex.
+
+## [1.6.0] - 2026-12-14
+
+### Added
+
+- **Use Antigravity and WorkBuddy in Codex.** Launch the Codex desktop app or CLI with an Antigravity account or a personal WorkBuddy account. Both the default instance and additional instances work independently of the global API Service.
+- **Continue the same Codex chat across platforms.** When you switch between WorkBuddy and Antigravity, the new model receives the task, recent replies and a summary of tool activity. It can look up more history as needed. Switching accounts on the same platform first tries to resume the original session.
+- **Codex API Service pools now support Antigravity.** In Native Rust mode, add Antigravity and WorkBuddy accounts directly from their Codex account cards. Eligible Free accounts can also be added manually.
+- **Manage MCP servers and skills in one place.** Compare configurations across clients and instances, enable servers and install skills in bulk. Before syncing, review conflicting settings and see which instances share a skills folder.
+- **Import skills** from local folders, ZIP files, the marketplace or public GitHub repositories. After MCP or skill changes, Cockpit requests a refresh from connected Codex desktop and CLI sessions and identifies clients that need a manual refresh or a new chat.
+- **GPT-6.3 Astra and MiniMax-M4 are available.** Codex includes Astra and its API pricing. Both the Chinese and international MiniMax presets in Claude Code and Codex support M4, including image input in Codex. [#3573](https://github.com/jlcodes99/cockpit-tools/pull/3573)
+- **Choose an account per chat.** In the desktop usage panel, see the last account used, select an account from the local Native Rust pool or return to automatic selection. An unavailable selection triggers a notice for that chat only.
+- **WorkBuddy and Antigravity respect the permissions of the current Codex chat** in both dedicated instances and the API Service. Codex handles file and terminal operations in approval mode. With confirmed full access, Antigravity can run tools directly in the project.
+- **With Codex desktop enhancements enabled**, the status bar shows elapsed time and progress during launch, account or platform switches and session recovery without adding messages to the chat. Once output starts, it shows the active account’s quota or credits, plus output speed and cache hit rate when available. Antigravity shows five-hour and weekly balances for the selected model.
+- **Launch preview** lets you choose which models each instance shows. WorkBuddy and Antigravity instances also have separate settings for reasoning effort, OAuth sign-in, image generation and the CLI project folder.
+- **Account switch notices** can be turned off or customized per API key for supported external clients. Show just the reason or include a masked email address and recent quota. Full mode also reveals the full email address, plan and reset time to the key holder.
+- **Account groups** can be reordered by dragging custom tabs. Tag filters and group controls are now consistent across CodeBuddy, WorkBuddy, Gemini and other platforms. [#3607](https://github.com/jlcodes99/cockpit-tools/pull/3607)
+- **ZCode 4.x** supports importing and switching Z.ai accounts signed in through the China region. Missing balances no longer appear as zero. [#3614](https://github.com/jlcodes99/cockpit-tools/pull/3614)
+- **Setup checks** identify missing or unavailable clients when you add pool members, launch an instance or start a chat. Download WorkBuddy, install the Antigravity CLI in one click or change the path and check again. Other available platforms remain usable.
+
+### Changed
+
+- **The new account layout is on by default.** Tabs, the top-left platform menu, toolbars and account cards now look consistent across platforms. Turn off Modern account layout in Settings → General to restore the classic view. [#3633](https://github.com/jlcodes99/cockpit-tools/pull/3633)
+- **Antigravity cards** show five-hour and weekly balances side by side for each model, with the last refresh or switch time beside notes. Quick settings wrap in narrow windows.
+- **Automatic selection** prefers the original account. If a WorkBuddy or Antigravity account runs out of quota, hits a rate limit or loses authorization before output begins, the service can switch to another eligible account on the same platform. Dedicated instances use only their bound account.
+- **Startup and background activity** use fewer resources during initial loading, scrolling and multi-instance use. Hidden windows pause updates to logs, instance lists and Codex usage. Scanning large sessions uses less memory and retains previous totals if a scan cannot finish. [#3570](https://github.com/jlcodes99/cockpit-tools/pull/3570) [#3586](https://github.com/jlcodes99/cockpit-tools/pull/3586) [#3609](https://github.com/jlcodes99/cockpit-tools/pull/3609) [#3616](https://github.com/jlcodes99/cockpit-tools/pull/3616) [#3595](https://github.com/jlcodes99/cockpit-tools/pull/3595)
+- **Launch multiple instances** at once and track each one separately. Starting the CLI keeps existing desktop windows open. Quick launch uses the selected account and project folder, and you can cancel session resumption after the client starts.
+- **SSH sync** can refresh supported Linux services without the desktop client running. Wait for remote tasks to finish or interrupt them and restart the service. The panel reports configuration writes and remote account confirmation separately. [#3636](https://github.com/jlcodes99/cockpit-tools/pull/3636)
+- **Instances connected directly to ChatGPT** automatically add new official models, preserve defaults and custom settings, and leave manually removed models out. API Key and API Service instances can select Fast again after a desktop update. [#3617](https://github.com/jlcodes99/cockpit-tools/issues/3617)
+- **Quota and usage** lets you refresh the bound account’s balance. With the local API Service, the panel labels pooled credits or average quota until an account is selected, then shows the actual account after a successful request. Estimated context usage is marked with ≈.
+- **Request details** show the account used, token usage, context usage and credits spent. Even with body logging off, you can see the size and reasoning effort of each attempt and distinguish Persistent from `disabled`. Clear the account preference for just the current chat. [#3594](https://github.com/jlcodes99/cockpit-tools/pull/3594) [#3625](https://github.com/jlcodes99/cockpit-tools/issues/3625)
+- **Service controls** separate starting the service from switching a Codex instance to it. Canceling a switch preserves account bindings and model routing. Timeout changes apply to new requests only. If the service is busy, you can retry port or access changes without losing the current connection.
+- **Keys and privacy.** Disable the last active client key while retaining access to its own status. The page respects email masking from the account overview and hides keys again when you leave. Cloudflare Access credentials are stripped from requests to model providers. [#3635](https://github.com/jlcodes99/cockpit-tools/pull/3635)
+- **Pool management** lets you save available members in a batch and review failures separately. Restored accounts retain pool and key assignments. The service can start if individual accounts or historical statistics are temporarily unavailable and flags incomplete statistics.
+- **Bulk imports** show saved accounts while quotas refresh in the background. JSON imports show progress for WorkBuddy, CodeBuddy, CodeBuddy CN and MiniMax Code. Antigravity and Claude continue past invalid entries and list the reasons for failures.
+- **Antigravity token usage** combines local sessions across T3 Code accounts by default, removes duplicate records and includes previously missed usage. Select a directory to limit totals to that location. [#3602](https://github.com/jlcodes99/cockpit-tools/pull/3602) [#3622](https://github.com/jlcodes99/cockpit-tools/pull/3622)
+- **Codex token charts** use a solid line for usage per interval and a dashed line for the running total. Codex and Antigravity session usage and Antigravity and Cursor quota history refresh at local midnight. [#3582](https://github.com/jlcodes99/cockpit-tools/pull/3582) [#3591](https://github.com/jlcodes99/cockpit-tools/pull/3591) [#3615](https://github.com/jlcodes99/cockpit-tools/pull/3615)
+- **Subscription labels** now match across account pages, groups, instances, launch previews and the dashboard. Codex API Service, T3 Code, Orca and the macOS menu distinguish Antigravity ULTRA 5X from ULTRA 20X.
+- **Storage management** shows disk usage by directory and previews unused instances and leftover files by platform. You can keep recovery records when clearing WorkBuddy and Antigravity caches for Codex. Active sessions are skipped. After 30 days of inactivity, caches and recovery records are cleared automatically while the original Codex chats remain.
+- **The log viewer** can collapse to a floating button and keep filters and reading position across pages. Switching files no longer shows or copies the previous log. Truncated previews are marked. [#3585](https://github.com/jlcodes99/cockpit-tools/pull/3585)
+- **The expanded classic sidebar** arranges tools in two columns with MCP and Skills first, leaving more room for the platform list.
+- **Antigravity sign-in and installation.** Missing desktop permissions prompt you to reauthorize without blocking launch. Proxy settings identify accounts by email. One-click installation supports newer CLI binaries larger than 256 MiB after extraction. [#3587](https://github.com/jlcodes99/cockpit-tools/pull/3587) [#3577](https://github.com/jlcodes99/cockpit-tools/issues/3577) [#3628](https://github.com/jlcodes99/cockpit-tools/issues/3628)
+- **WorkBuddy and CodeBuddy CN** now check models for the selected account from its card or list row. After sign-in expires, CodeBuddy and CodeBuddy CN retry automatic refresh hourly. Manual refresh remains available.
+- **Linux and WSL updates** distinguish waiting for system authorization from installation and show a manual command if authorization fails. [#3654](https://github.com/jlcodes99/cockpit-tools/pull/3654)
+
+### Fixed
+
+- **Tool use and recovery** are more reliable. WorkBuddy and Antigravity can find tools on demand and accept follow-up instructions during a tool call. After compaction, a rollback or session expiry, Cockpit tries to resume the chat without repeating actions confirmed as complete.
+- **Reauthorization** retains your selected account, instance and launch mode. Cancel before the new login is saved to keep the original account and model routing. Cancel launch afterward to keep the new account. Closing an earlier sign-in window no longer interrupts a new sign-in. [#3647](https://github.com/jlcodes99/cockpit-tools/issues/3647)
+- **Automatic switching and task resumption** work with the latest Codex desktop session controls. Switches are less likely to stall, and timeout messages distinguish a disconnected client from an unconfirmed last turn. [#3650](https://github.com/jlcodes99/cockpit-tools/issues/3650) [#3651](https://github.com/jlcodes99/cockpit-tools/issues/3651) [#3649](https://github.com/jlcodes99/cockpit-tools/issues/3649)
+- **Antigravity 2.40** restores Chinese localization, layout settings and the quota indicator in affected desktop windows. Switching accounts on the primary Windows instance now updates and verifies unified sign-in when enabled. [#3640](https://github.com/jlcodes99/cockpit-tools/pull/3640) [#3656](https://github.com/jlcodes99/cockpit-tools/pull/3656)
+- **WorkBuddy for China** no longer shows the old account after a switch on version 5.13.0. Each instance retains its own login. The CLI, MCP and web reports recognize new credit packages and use itemized balances when totals are incomplete. [#3604](https://github.com/jlcodes99/cockpit-tools/issues/3604)
+- **Windows.** Fixed an unresponsive main window after minimizing to the tray. Background account refreshes launch PowerShell less often, and Antigravity quota checks cause fewer busy cursor flashes. [#3644](https://github.com/jlcodes99/cockpit-tools/pull/3644) [#3630](https://github.com/jlcodes99/cockpit-tools/issues/3630)
+- **Codex wakeups.** Fixed a crash during scheduled or manual wakeups. [#3642](https://github.com/jlcodes99/cockpit-tools/pull/3642)
+- **Long chats and image generation.** Fixed oversized DeepSeek chats failing to compact automatically or with `/compact`. WebSocket clients can stop a reply and continue the chat, and streamed image responses now support larger images.
+- **Accounts and tags.** Fixed accounts from different organizations or regions being merged incorrectly and reimports overwriting another account’s login. Codex bulk imports can merge tags. After bulk tag removal, retry only the accounts that failed.
+- **Quota refreshes** retain the last balance and report individual failures while other accounts continue updating. In WorkBuddy, CodeBuddy, CodeBuddy CN, Cursor, Kiro and Trae, a refresh from an old session can no longer overwrite a switch or sign-out.
+- **Proxy checks before account switches** reduce the risk of closing the current window or changing sign-in state when the target proxy is unavailable. This applies to Cursor, Kiro, GitHub Copilot, CodeBuddy, Windsurf, Trae, Zed, ZCode and MiniMax Code.
+- **Antigravity automatic switching and wakeups** recognize accounts with grouped quotas only. Switching checks continue during live refreshes. A five-hour quota reset alone can trigger a wakeup with the chosen model. Settings explain supported clients and thresholds. [#3599](https://github.com/jlcodes99/cockpit-tools/issues/3599) [#3597](https://github.com/jlcodes99/cockpit-tools/pull/3597) [#3645](https://github.com/jlcodes99/cockpit-tools/pull/3645)
+- **The configured API Service speed** applies when the client leaves it unspecified. Compatible model slots retain Persistent for GPT-6.3 Astra. If the provider explicitly rejects that option before execution, the service can retry once on the same account without it and explain why in request details. [#3621](https://github.com/jlcodes99/cockpit-tools/pull/3621) [#3652](https://github.com/jlcodes99/cockpit-tools/pull/3652) [#3631](https://github.com/jlcodes99/cockpit-tools/pull/3631)
+- **Automatic selection for chat and images** can try another eligible account or image source if credentials cannot be refreshed before the first request is sent.
+- **2FA codes** retain their algorithm, digit count and period on import and save. Copying recalculates the current code. Google migration QR codes support six or eight digits with SHA1, SHA256 or SHA512 and a 30-second period. Use JSON backups for other periods. [#3600](https://github.com/jlcodes99/cockpit-tools/issues/3600)
+- **Claude Desktop** can find the Windows Store app after updates, import previously rejected cookies and report quota check failures sooner. Claude Gateway clears the previous balance when you change the key or service address. [#3578](https://github.com/jlcodes99/cockpit-tools/pull/3578) [#3592](https://github.com/jlcodes99/cockpit-tools/pull/3592) [#3593](https://github.com/jlcodes99/cockpit-tools/pull/3593)
+- Fixed **Trae and Trae CN** model requests failing with 4011 or 429 after the first OAuth sign-in because of mismatched device information. The client can start before plan and usage updates finish after a switch. [#3608](https://github.com/jlcodes99/cockpit-tools/pull/3608)
+- **T3 Code** can refresh provider models with the chat quota indicator off. Usage filters list providers for the current directory only and remember the previous selection when you return. [#3569](https://github.com/jlcodes99/cockpit-tools/pull/3569)
+- **Quick settings** let you control automatic repairs for missing conversations and, on macOS, refresh the CLI after account switches. The default account can refresh its credentials even when only additional instances are running.
+- **CodeBuddy and Qoder.** Account filters on the overview page no longer make instances report a missing bound account.
+- **macOS and Linux.** Fixed background processes lingering after canceling Antigravity CLI detection or launching Orca directly. On macOS, additional Codex instances can run local tools when the Cockpit data directory is a symbolic link. [#3638](https://github.com/jlcodes99/cockpit-tools/issues/3638)
+- **Instance cleanup** can remove unused instances containing read-only files and partially deleted temporary directories. If old backups cannot be removed, a completed backup still records its save time and can upload to WebDAV.
+- **Gemini quota bars** show a dash for unknown usage and an empty bar for zero usage on cards, in lists and details, and on the dashboard.
+- **Keyboard controls.** Fixed group names being submitted during IME composition, lost focus after dialog and list actions, and Esc hiding installation progress during updates. [#3596](https://github.com/jlcodes99/cockpit-tools/pull/3596) [#3581](https://github.com/jlcodes99/cockpit-tools/pull/3581) [#3590](https://github.com/jlcodes99/cockpit-tools/pull/3590) [#3610](https://github.com/jlcodes99/cockpit-tools/pull/3610) [#3613](https://github.com/jlcodes99/cockpit-tools/pull/3613)
+- **Dashboard and proxy settings.** Collapsed dashboard cards no longer leave gaps. Returning from proxy diagnostics or settings keeps the selected platform.
+
 ## [1.5.10] - 2026-12-09
 
 ### Added

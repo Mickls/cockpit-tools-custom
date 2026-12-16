@@ -8,6 +8,8 @@ mod models;
 mod modules;
 mod utils;
 mod frontend_smoke;
+#[cfg(target_os = "macos")]
+mod macos_login_restore;
 
 #[cfg(windows)]
 pub fn try_run_antigravity_background_worker() -> Option<i32> {
@@ -259,6 +261,27 @@ fn apply_tray_visibility(app: &tauri::AppHandle, visible: bool) -> Result<(), St
     modules::tray::set_tray_visibility(app, visible)
 }
 
+fn finish_main_window_startup(
+    app: &tauri::AppHandle,
+    state: Option<modules::main_window_state::MainWindowState>,
+) {
+    // The initial size is already in the config. Restore placement before startup minimize.
+    if let (Some(main), Some(state)) = (app.get_webview_window("main"), state) {
+        modules::main_window_state::restore_saved_placement(&main, state);
+    }
+    #[cfg(windows)]
+    if let Some(main) = app.get_webview_window("main") {
+        modules::floating_card_window::watch_main_webview(&main);
+    }
+    apply_startup_minimized(app);
+}
+
+fn show_startup_floating_card(app: &tauri::AppHandle) {
+    if let Err(err) = modules::floating_card_window::show_floating_card_window_on_startup(app) {
+        logger::log_warn(&format!("[FloatingCard] 启动时显示悬浮卡片失败: {}", err));
+    }
+}
+
 fn handle_zcode_oauth_deep_links(args: &[String]) -> bool {
     let callbacks: Vec<String> = args
         .iter()
@@ -309,9 +332,10 @@ pub fn run() {
     if let Some(code) = modules::codex_continuity_worker::try_run() {
         std::process::exit(code);
     }
+    #[cfg(target_os = "macos")]
+    let launch_probe = macos_login_restore::probe();
     logger::init_logger();
     modules::diagnostics::install_panic_hook();
-    modules::diagnostics::start_frontend_ready_watchdog();
     raise_process_file_descriptor_limit();
     // 启动时先加载一次配置，确保进程级代理环境与用户设置同步。
     let _ = modules::config::get_user_config();
@@ -334,6 +358,15 @@ pub fn run() {
         .iter_mut()
         .find(|window| window.label == "main")
         .and_then(modules::main_window_state::apply_state_to_window_config);
+    #[cfg(target_os = "macos")]
+    let window_probe = macos_login_restore::prepare(context.config_mut(), launch_probe);
+    #[cfg(target_os = "macos")]
+    let defer_windows = window_probe.is_some();
+    #[cfg(not(target_os = "macos"))]
+    let defer_windows = false;
+    if !defer_windows {
+        modules::diagnostics::start_frontend_ready_watchdog();
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
@@ -385,6 +418,7 @@ pub fn run() {
             // 存储全局 AppHandle
             let _ = APP_HANDLE.set(app.handle().clone());
             modules::codex_quota_history::start_maintenance();
+            modules::acp_storage::start_maintenance();
             modules::claude_account::start_desktop_storage_maintenance();
 
             if let Err(err) = modules::app_lifecycle::install_system_shutdown_listener() {
@@ -692,10 +726,8 @@ pub fn run() {
                 }
             }
 
-            if let Err(err) =
-                modules::floating_card_window::show_floating_card_window_on_startup(&app.handle())
-            {
-                logger::log_warn(&format!("[FloatingCard] 启动时显示悬浮卡片失败: {}", err));
+            if !defer_windows {
+                show_startup_floating_card(app.handle());
             }
 
             let startup_args: Vec<String> = std::env::args().collect();
@@ -711,14 +743,14 @@ pub fn run() {
                 startup_external_import_handled
             ));
 
-            // The initial size is already in the config. Restore placement before startup minimize.
-            if let (Some(main), Some(state)) =
-                (app.get_webview_window("main"), startup_main_window_state)
-            {
-                modules::main_window_state::restore_saved_placement(&main, state);
+            if defer_windows {
+                #[cfg(target_os = "macos")]
+                if let Some(probe) = window_probe {
+                    macos_login_restore::schedule(app.handle(), startup_main_window_state, probe);
+                }
+            } else {
+                finish_main_window_startup(app.handle(), startup_main_window_state);
             }
-
-            apply_startup_minimized(&app.handle());
             modules::workbuddy_auto_checkin::start_auto_checkin_scheduler(app.handle().clone());
             modules::trae_auto_checkin::start_trae_auto_checkin_scheduler(app.handle().clone());
             modules::minimax_code_auto_checkin::start_auto_checkin_scheduler(app.handle().clone());
@@ -894,6 +926,7 @@ pub fn run() {
             commands::account::sync_antigravity_standalone_acp,
             commands::account::cli_launch::switch_antigravity_cli,
             commands::account::cli_launch::launch_antigravity_cli,
+            commands::account::cli_launch::launch_isolated_antigravity_cli,
             commands::account::cli_launch::antigravity_cli_launch_command,
             commands::account::load_antigravity_switch_history,
             commands::account::clear_antigravity_switch_history,
@@ -914,6 +947,7 @@ pub fn run() {
             commands::antigravity_proxy::antigravity_proxy_set_mode,
             commands::antigravity_proxy::antigravity_proxy_clear,
             commands::account::fetch_account_note_mail_url,
+            commands::account::load_account_group_revision,
             commands::account::load_account_group_snapshot,
             commands::account::seed_account_groups,
             commands::account::load_account_groups,
@@ -1105,6 +1139,22 @@ pub fn run() {
             commands::desktop_cli::desktop_cli_add_to_path,
             commands::desktop_cli::desktop_cli_mcp_config,
             commands::desktop_cli::desktop_cli_export_skill,
+            commands::client_extensions::client_extensions_reload,
+            commands::client_extensions::client_extensions_get_mcp_snapshot,
+            commands::client_extensions::client_extensions_sync_mcp,
+            commands::client_extensions::client_extensions_toggle_mcp,
+            commands::client_extensions::client_extensions_remove_mcp,
+            commands::client_extensions::client_extensions_get_skills_snapshot,
+            commands::client_extensions::client_extensions_get_skill_detail,
+            commands::client_extensions::client_extensions_sync_skill,
+            commands::client_extensions::client_extensions_remove_skill,
+            commands::client_extensions::client_extensions_save_mcp_library,
+            commands::client_extensions::client_extensions_remove_mcp_library,
+            commands::client_extensions::client_extensions_import_skill,
+            commands::client_extensions::client_extensions_import_skill_path,
+            commands::client_extensions::client_extensions_search_skills,
+            commands::client_extensions::client_extensions_install_remote_skill,
+            commands::client_extensions::client_extensions_remove_skill_library,
             commands::system::launch_opencode_current,
             commands::system::validate_codex_app_path,
             commands::system::set_claude_app_scan_roots,
@@ -1203,6 +1253,7 @@ pub fn run() {
             commands::group::get_display_groups,
             // Codex Commands
             commands::codex::list_codex_accounts,
+            commands::codex::get_codex_account,
             commands::codex::get_current_codex_account,
             commands::codex::get_codex_profile_lifetime_tokens,
             commands::codex::get_codex_config_toml_path,
@@ -1226,6 +1277,7 @@ pub fn run() {
             commands::codex::force_refresh_codex_tokens,
             commands::codex::switch_codex_account,
             commands::codex::codex_cancel_account_switch,
+            commands::codex::active_switch::codex_defer_active_switch,
             commands::codex::list_codex_recycled_accounts,
             commands::codex::export_codex_recycled_accounts,
             commands::codex::restore_codex_recycled_account,
@@ -1290,11 +1342,10 @@ pub fn run() {
             commands::codex::add_codex_account_with_token,
             commands::codex::add_codex_account_with_api_key,
             commands::codex::add_codex_account_from_grok,
-            commands::codex::add_codex_account_from_workbuddy,
-            commands::codex::get_codex_workbuddy_delegate_catalog,
-            commands::codex::create_codex_workbuddy_delegate_profile,
-            commands::codex::list_codex_workbuddy_delegate_profiles,
-            commands::codex::restore_codex_workbuddy_delegate_profile,
+            commands::codex::codex_acp_preview,
+            modules::codex_native_api::acp_runtime::codex_acp_runtime_ready,
+            commands::codex::codex_save_acp_launch,
+            commands::codex::codex_refresh_acp_models,
             commands::codex::add_codex_account_from_zcode,
             commands::codex::update_codex_account_name,
             commands::codex::update_codex_account_egress_proxy,
@@ -1399,6 +1450,7 @@ pub fn run() {
             commands::codex::codex_local_access_query_overload_counts,
             commands::codex::codex_local_access_query_overload_attempts,
             commands::codex::codex_local_access_get_request_detail,
+            commands::codex::codex_local_access_clear_request_affinity,
             commands::codex::codex_local_access_get_request_payload_logging,
             commands::codex::codex_local_access_get_request_payload_logging_status,
             commands::codex::codex_local_access_update_request_payload_logging,
@@ -1456,6 +1508,7 @@ pub fn run() {
             commands::codex::codex_local_access_delete_api_key,
             commands::codex::codex_local_access_set_enabled,
             commands::codex::codex_local_access_activate,
+            commands::codex::codex_local_access_test_models,
             commands::codex::codex_local_access_test,
             commands::codex::codex_local_access_chat_test,
             commands::codex::codex_local_access_chat_test_stream,
@@ -2010,6 +2063,7 @@ pub fn run() {
             commands::codex_instance::codex_open_session_rollout,
             commands::codex_instance::codex_get_session_resume_settings,
             commands::codex_instance::codex_retry_desktop_resume,
+            commands::codex_instance::codex_cancel_pending_resume,
             commands::codex_instance::codex_save_session_resume_settings,
             commands::codex_instance::codex_create_instance,
             commands::codex_instance::codex_update_instance,
@@ -2029,6 +2083,9 @@ pub fn run() {
             commands::instance_storage_cleanup::read_cached_storage_overview,
             commands::instance_storage_cleanup::refresh_storage_overview,
             commands::instance_storage_cleanup::cancel_storage_overview_scan,
+            commands::instance_storage_cleanup::scan_acp_storage,
+            commands::instance_storage_cleanup::cancel_acp_storage_scan,
+            commands::instance_storage_cleanup::clear_acp_storage,
             commands::instance_storage_cleanup::scan_orphan_instance_dirs,
             commands::instance_storage_cleanup::delete_orphan_instance_dirs,
             commands::instance::list_instances,
@@ -2052,6 +2109,7 @@ pub fn run() {
             commands::antigravity_legacy_instance::antigravity_legacy_open_instance_window,
             commands::antigravity_legacy_instance::antigravity_legacy_close_all_instances,
             commands::antigravity_token_usage::antigravity_query_token_usage,
+            commands::antigravity_token_usage::antigravity_read_cached_usage_overview,
             commands::antigravity_token_usage::antigravity_query_account_window_costs,
             commands::antigravity_token_usage::antigravity_sync_token_usage,
             commands::antigravity_token_usage::antigravity_get_conversation_token_detail,

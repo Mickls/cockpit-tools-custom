@@ -1,3 +1,5 @@
+import { WORKBUDDY_REFRESH_MAX_MINUTES } from '../utils/currentAccountRefresh';
+import { AccountAppearanceSetting } from './settings/AccountAppearanceSetting';
 import { AntigravityAutoSwitchFamilySettings } from '../components/AntigravityAutoSwitchFamilySettings';
 import { QoderLaunchPathFields } from '../components/QoderCnLaunchDialog';
 import { PlatformLaunchPathField } from '../components/PlatformLaunchPathField';
@@ -63,6 +65,8 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
     autoSwitchCreditsThresholdCustomMode,
     autoSwitchCreditsThresholdIsPreset,
     autoSwitchEnabled,
+    autoSwitchWeeklyResetFirst,
+    setAutoSwitchWeeklyResetFirst,
     autoSwitchSelectedAccountIds,
     autoSwitchThreshold,
     agFamilySettings,
@@ -537,6 +541,8 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   />
                 </div>
               </div>
+
+              <AccountAppearanceSetting />
 
               <div className="settings-row">
                 <div className="row-label">
@@ -1306,7 +1312,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('quickSettings.autoSwitch.enable', '自动切号')}</div>
-                  <div className="row-desc">{t('quickSettings.autoSwitch.hint', '命中监控的模型分组阈值时会自动切号；启用 Credits 监控后，剩余 Credits 低于阈值时也会触发。')}</div>
+                  <div className="row-desc">{t('quickSettings.autoSwitch.hint', '此开关同时适用于 Antigravity 桌面端和 Antigravity IDE。监控的模型分组剩余额度小于等于阈值时可触发自动切号。开启 Credits 监控后，剩余 Credits 小于等于其阈值时也可触发。')}</div>
                 </div>
                 <div className="row-control">
                   <label className="switch">
@@ -1319,6 +1325,16 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   </label>
                 </div>
               </div>
+              {autoSwitchEnabled && (
+                <div className="settings-row">
+                  <div className="row-label"><div className="row-title">{t('common.weeklyResetSoonFirst')}</div></div>
+                  <div className="row-control"><label className="switch">
+                    <input type="checkbox" aria-label={t('common.weeklyResetSoonFirst')}
+                      checked={autoSwitchWeeklyResetFirst} onChange={e => setAutoSwitchWeeklyResetFirst(e.target.checked)} />
+                    <span className="slider" />
+                  </label></div>
+                </div>
+              )}
               {autoSwitchEnabled && (
                 <div className="settings-row" style={{ animation: 'fadeUp 0.3s ease both' }}>
                   <div className="row-label">
@@ -2950,13 +2966,13 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                             <input
                               type="number"
                               min={1}
-                              max={999}
+                              max={WORKBUDDY_REFRESH_MAX_MINUTES}
                               className="settings-select settings-select--input-mode settings-select--with-unit"
                               value={workbuddyAutoRefresh}
                               placeholder={t('quickSettings.inputMinutes', '输入分钟数')}
                               onChange={(e) => setWorkbuddyAutoRefresh(sanitizeNumberInput(e.target.value))}
                               onBlur={() => {
-                                const normalized = normalizeNumberInput(workbuddyAutoRefresh, 1, 999);
+                                const normalized = normalizeNumberInput(workbuddyAutoRefresh, 1, WORKBUDDY_REFRESH_MAX_MINUTES);
                                 if (REFRESH_PRESET_VALUES.includes(normalized)) {
                                   setWorkbuddyAutoRefreshCustomMode(false);
                                 }
@@ -2965,7 +2981,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                   e.preventDefault();
-                                  const normalized = normalizeNumberInput(workbuddyAutoRefresh, 1, 999);
+                                  const normalized = normalizeNumberInput(workbuddyAutoRefresh, 1, WORKBUDDY_REFRESH_MAX_MINUTES);
                                   setWorkbuddyAutoRefreshCustomMode(false);
                                   setWorkbuddyAutoRefresh(normalized);
                                 }
