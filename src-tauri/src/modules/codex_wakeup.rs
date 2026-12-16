@@ -409,6 +409,7 @@ impl Default for CodexWakeupState {
             tasks: Vec::new(),
             model_presets: default_model_presets(),
             model_preset_migrations: vec![
+                "preset-gpt-6-3-astra".into(),
                 GPT_5_6_MODEL_PRESETS_MIGRATION_ID.to_string(),
                 GPT_5_5_MODEL_PRESET_MIGRATION_ID.to_string(),
                 RETIRE_GPT_5_5_WAKEUP_MODEL_MIGRATION_ID.to_string(),
@@ -572,6 +573,7 @@ fn default_model_presets() -> Vec<CodexWakeupModelPreset> {
         ("preset-gpt-5-6-luna", "GPT-5.6 Luna", "gpt-5.6-luna"),
         ("preset-gpt-6-2-sol", "GPT-6.2 Sol", "gpt-6.2-sol"),
         ("preset-gpt-6-2-astra", "GPT-6.2 Astra", "gpt-6.2-astra"),
+        ("preset-gpt-6-3-astra", "GPT-6.3 Astra", "gpt-6.3-astra"),
     ];
 
     items
@@ -988,6 +990,14 @@ fn apply_model_preset_migrations(state: &mut CodexWakeupState) -> bool {
                 && !known_ids.contains(&preset.model)
         }));
         state.model_preset_migrations.push(GPT_6_2_MODEL_PRESETS_MIGRATION_ID.into());
+        changed = true;
+    }
+    const ASTRA_PRESET: &str = "preset-gpt-6-3-astra";
+    if !state.model_preset_migrations.iter().any(|id| id == ASTRA_PRESET) {
+        if !state.model_presets.iter().any(|p| p.id == ASTRA_PRESET || p.model.trim().eq_ignore_ascii_case("gpt-6.3-astra")) {
+            state.model_presets.extend(default_model_presets().into_iter().filter(|p| p.id == ASTRA_PRESET));
+        }
+        state.model_preset_migrations.push(ASTRA_PRESET.into());
         changed = true;
     }
     changed |= prefix_builtin_model_preset_names(state);
@@ -2855,14 +2865,14 @@ async fn run_single_account(
     execution_config: &CodexWakeupExecutionConfig,
     cancel_flag: Option<&Arc<AtomicBool>>,
 ) -> CodexWakeupHistoryItem {
-    run_api_single_account(
+    Box::pin(run_api_single_account(
         run_id,
         context,
         account_id,
         prompt,
         execution_config,
         cancel_flag,
-    )
+    ))
     .await
 }
 
@@ -2924,15 +2934,15 @@ async fn run_api_single_account(
     }
 
     let started_at = std::time::Instant::now();
-    match task_state::await_with_cancel(
+    match Box::pin(task_state::await_with_cancel(
         cancel_flag,
-        codex_local_access::run_official_wakeup_chat(
+        Box::pin(codex_local_access::run_official_wakeup_chat(
             account_id,
             execution_config.model.as_deref(),
             execution_config.model_reasoning_effort.as_deref(),
             prompt,
-        ),
-    )
+        )),
+    ))
     .await
     {
         Ok(output) => {
@@ -3268,14 +3278,14 @@ pub async fn run_batch(
             None,
             None,
         );
-        let record = run_single_account(
+        let record = Box::pin(run_single_account(
             &run_id,
             &context,
             &account_id,
             &prompt,
             &execution_config,
             cancel_flag.as_ref(),
-        )
+        ))
         .await;
         if record.success {
             success_count += 1;
@@ -3368,4 +3378,76 @@ pub fn get_task(task_id: &str) -> Result<Option<CodexWakeupTask>, String> {
         .tasks
         .into_iter()
         .find(|item| item.id == task_id))
+}
+
+#[cfg(test)]
+mod wakeup_stack_tests {
+    use super::*;
+
+    const MAX_UNPOLLED_FUTURE_BYTES: usize = 16 * 1024;
+
+    fn check_future_bounded<F: std::future::Future>(
+        failures: &mut Vec<String>,
+        label: &str,
+        fut: &F,
+    ) {
+        let size = std::mem::size_of_val(fut);
+        eprintln!(
+            "[future-size] {label}: {size} B ({:.1} KiB)",
+            size as f64 / 1024.0
+        );
+        if size > MAX_UNPOLLED_FUTURE_BYTES {
+            failures.push(format!("{label}: {size} B > {MAX_UNPOLLED_FUTURE_BYTES} B"));
+        }
+    }
+
+    #[test]
+    fn codex_wakeup_futures_stay_bounded() {
+        let exec_config = CodexWakeupExecutionConfig {
+            model: None,
+            model_display_name: None,
+            model_reasoning_effort: None,
+        };
+        let context = TaskRunContext {
+            trigger_type: "scheduled".to_string(),
+            task_id: Some("task-1".to_string()),
+            task_name: Some("test".to_string()),
+        };
+        let mut failures = Vec::new();
+
+        let fut_cancel = task_state::await_with_cancel(
+            None,
+            codex_local_access::run_official_wakeup_chat("acc-1", None, None, "hi"),
+        );
+        check_future_bounded(
+            &mut failures,
+            "await_with_cancel(run_official_wakeup_chat)",
+            &fut_cancel,
+        );
+
+        let fut_api = run_api_single_account("run-1", &context, "acc-1", "hi", &exec_config, None);
+        check_future_bounded(&mut failures, "run_api_single_account", &fut_api);
+        drop(fut_api);
+
+        let fut_single = run_single_account("run-1", &context, "acc-1", "hi", &exec_config, None);
+        check_future_bounded(&mut failures, "run_single_account", &fut_single);
+        drop(fut_single);
+
+        let fut_batch = run_batch(
+            None,
+            vec!["acc-1".to_string()],
+            None,
+            exec_config,
+            context,
+            None,
+            None,
+        );
+        check_future_bounded(&mut failures, "run_batch", &fut_batch);
+
+        assert!(
+            failures.is_empty(),
+            "oversized futures:\n{}",
+            failures.join("\n")
+        );
+    }
 }

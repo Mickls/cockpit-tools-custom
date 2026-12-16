@@ -6,6 +6,7 @@ import { PlatformLaunchPathField } from './PlatformLaunchPathField';
 import { T3codeNativeSettingsPanel } from './t3code/T3codeNativeSettings';
 import { OrcaNativeSettingsPanel } from './orca/OrcaNativeSettings';
 import { CodexAppEnhancementSettings } from './codex/CodexAppEnhancementSettings';
+import { CodexSessionSettings } from './codex/CodexSessionSettings';
 import { resolveCodexAccountDisplayName } from "../utils/codexAccountDisplayName";
 import { CodexRefreshPlanScopeControl } from './CodexRefreshPlanScopeControl';
 import { CodexRequestPayloadSetting } from './codex/CodexRequestPayloadSetting';
@@ -75,11 +76,13 @@ import {
   loadCurrentAccountRefreshMinutesMap,
   resolveCurrentAccountRefreshDescription,
   saveCurrentAccountRefreshMinutesMap,
+  refreshLimit,
 } from '../utils/currentAccountRefresh';
 import { setClaudeQuotaDisplayRemainingEnabled } from '../utils/claudeQuotaDisplayPreference';
 import type { Account } from '../types/account';
 import type {
   CodexAccount,
+  CodexAutomaticSessionRepair,
   CodexExperimentalModelDefinition,
   CodexQuickConfig,
 } from '../types/codex';
@@ -186,6 +189,8 @@ interface GeneralConfig extends AntigravityDesktopSettings {
   openclaw_auth_overwrite_on_switch: boolean;
   hermes_auth_overwrite_on_switch?: boolean;
   codex_launch_on_switch: boolean;
+  codex_cli_auto_refresh_on_switch?: boolean;
+  codex_automatic_session_repair?: CodexAutomaticSessionRepair;
   codex_auto_restore_takeover_on_launch: boolean;
   antigravity_launch_on_switch: boolean;
   codex_restart_specified_app_on_switch: boolean;
@@ -197,6 +202,7 @@ interface GeneralConfig extends AntigravityDesktopSettings {
   auto_switch_antigravity_enabled?: boolean;
   auto_switch_antigravity_threshold?: number | null;
   auto_switch_enabled: boolean;
+  auto_switch_weekly_reset_first?: boolean;
   auto_switch_threshold: number;
   auto_switch_credits_enabled: boolean;
   auto_switch_credits_threshold: number;
@@ -208,6 +214,7 @@ interface GeneralConfig extends AntigravityDesktopSettings {
   auto_switch_account_scope_mode?: string;
   auto_switch_selected_account_ids?: string[];
   codex_auto_switch_enabled: boolean;
+  codex_auto_switch_while_running?: boolean;
   codex_auto_switch_primary_threshold: number;
   codex_auto_switch_secondary_threshold: number;
   codex_auto_switch_account_scope_mode?: string;
@@ -1587,7 +1594,7 @@ function StandardQuickSettingsPopover({
   const handleCustomRefreshApply = () => {
     const parsed = parseInt(customRefresh, 10);
     if (!isNaN(parsed) && parsed >= 1) {
-      saveConfig({ [getRefreshKey()]: parsed });
+      saveConfig({ [getRefreshKey()]: type === 'workbuddy' ? Math.min(parsed, refreshLimit(type)) : parsed });
       setCustomRefresh('');
       setRefreshEditing(false);
       return;
@@ -1624,7 +1631,7 @@ function StandardQuickSettingsPopover({
     }
     const parsed = parseInt(value, 10);
     if (!isNaN(parsed) && parsed >= 1) {
-      saveCurrentAccountRefresh(parsed);
+      saveCurrentAccountRefresh(Math.min(parsed, refreshLimit(currentAccountRefreshPlatform)));
     }
     setCurrentAccountCustomRefresh('');
     setCurrentAccountRefreshEditing(false);
@@ -2149,10 +2156,7 @@ function StandardQuickSettingsPopover({
                   <div className="qs-row-label">
                     <Gauge size={15} />
                     <span>
-                      {t(
-                        'settings.general.codexAppUiInjection',
-                        '显示 API 服务额度',
-                      )}
+                      {t('settings.general.codexAppUiInjection')}
                     </span>
                   </div>
                   <div className="qs-row-control">
@@ -2399,7 +2403,7 @@ function StandardQuickSettingsPopover({
                     <input
                       type="number"
                       min={1}
-                      max={999}
+                      max={refreshLimit(type)}
                       className="qs-select qs-select--input-mode qs-select--with-unit"
                       value={customRefresh}
                       placeholder={t('quickSettings.inputMinutes', '输入分钟数')}
@@ -2450,7 +2454,7 @@ function StandardQuickSettingsPopover({
                     <input
                       type="number"
                       min={1}
-                      max={999}
+                      max={refreshLimit(type)}
                       className="qs-select qs-select--input-mode qs-select--with-unit"
                       value={currentAccountCustomRefresh}
                       placeholder={t('quickSettings.inputMinutes', '输入分钟数')}
@@ -2620,6 +2624,14 @@ function StandardQuickSettingsPopover({
                         '切换账号后自动启动或重启 Codex App',
                       )}
                     </div>
+                    <CodexSessionSettings
+                      variant="quick-settings"
+                      isMacOS={isMacOS}
+                      cliAutoRefresh={config.codex_cli_auto_refresh_on_switch}
+                      sessionRepair={config.codex_automatic_session_repair}
+                      onCliAutoRefreshChange={(enabled) => saveConfig({ codex_cli_auto_refresh_on_switch: enabled })}
+                      onSessionRepairChange={(mode) => saveConfig({ codex_automatic_session_repair: mode })}
+                    />
                     <div className="qs-row">
                       <div className="qs-row-label"><span>{t('settings.general.codexAutoRestoreTakeoverOnLaunch')}</span></div>
                       <div className="qs-row-control">
@@ -2971,6 +2983,7 @@ function StandardQuickSettingsPopover({
               </div>
             )}
 
+
             {/* ─── Codex: opencode sync ─── */}
             {type === 'codex' && (
               <div className="qs-section">
@@ -3170,6 +3183,25 @@ function StandardQuickSettingsPopover({
 
                   {config.codex_auto_switch_enabled && (
                     <div className="qs-field-group" style={{ animation: 'qsFadeUp 0.2s ease both' }}>
+                      <div className="qs-row">
+                        <div className="qs-row-label">
+                          <span>{t('codex.activeSwitch.enable')}</span>
+                        </div>
+                        <div className="qs-row-control">
+                          <label className="qs-switch">
+                            <input
+                              type="checkbox"
+                              aria-label={t('codex.activeSwitch.enable')}
+                              checked={config.codex_auto_switch_while_running ?? false}
+                              onChange={(e) => saveConfig({ codex_auto_switch_while_running: e.target.checked })}
+                            />
+                            <span className="qs-switch-slider"></span>
+                          </label>
+                        </div>
+                      </div>
+                      <div className="qs-hint">
+                        {t(config.codex_launch_on_switch ? 'codex.activeSwitch.hint' : 'codex.activeSwitch.needsRestart')}
+                      </div>
                       <div className="qs-row">
                         <div className="qs-row-label">
                           <span>
@@ -3459,6 +3491,15 @@ function StandardQuickSettingsPopover({
                 {config.auto_switch_enabled && (
                   <div className="qs-field-group" style={{ animation: 'qsFadeUp 0.2s ease both' }}>
                     <div className="qs-row">
+                      <div className="qs-row-label"><span>{t('common.weeklyResetSoonFirst')}</span></div>
+                      <div className="qs-row-control"><label className="qs-switch">
+                        <input type="checkbox" aria-label={t('common.weeklyResetSoonFirst')}
+                          checked={config.auto_switch_weekly_reset_first ?? false}
+                          onChange={(e) => saveConfig({ auto_switch_weekly_reset_first: e.target.checked })} />
+                        <span className="qs-switch-slider" />
+                      </label></div>
+                    </div>
+                    <div className="qs-row">
                       <div className="qs-row-label">
                         <span>{t('quickSettings.autoSwitch.threshold', '切号阈值')}</span>
                       </div>
@@ -3739,7 +3780,7 @@ function StandardQuickSettingsPopover({
                 <div className="qs-hint">
                   {t(
                     'quickSettings.autoSwitch.hint',
-                    '命中监控的模型分组阈值时会自动切号；启用 Credits 监控后，剩余 Credits 低于阈值时也会触发。'
+                    '此开关同时适用于 Antigravity 桌面端和 Antigravity IDE。监控的模型分组剩余额度小于等于阈值时可触发自动切号。开启 Credits 监控后，剩余 Credits 小于等于其阈值时也可触发。'
                   )}
                 </div>
 

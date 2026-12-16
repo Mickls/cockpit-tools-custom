@@ -5,7 +5,11 @@ import { createGeneralSaveCoordinator } from './settings/generalSaveCoordinator'
 
 type GeneralConfigPatch = Record<string, unknown>;
 
-async function settingsFixture() {
+async function settingsFixture(scope?: {
+  replayEffects?: boolean;
+  groups?: () => Promise<{ id: string }[]>;
+  codexAccounts?: () => Promise<never[]>;
+}) {
   let saved: GeneralConfigPatch = {
     auto_refresh_minutes: 5,
     language: 'en',
@@ -70,14 +74,14 @@ async function settingsFixture() {
         normalizeLanguage: (language: string) => language.toLowerCase(),
       },
       '../services/accountService': { listAccounts: noAccounts },
-      '../services/accountGroupService': { getAccountGroups: noAccounts },
+      '../services/accountGroupService': { getAccountGroups: scope?.groups ?? noAccounts },
       '../services/antigravityWakeupStateService': {
         WAKEUP_TASKS_UPDATED: 'wakeup-tasks-updated',
         loadAntigravityWakeupState: async () => ({}),
         hasActiveWakeupQuotaReset: () => false,
       },
       '../services/codexAccountGroupService': { getCodexAccountGroups: noAccounts },
-      '../services/codexService': { listCodexAccounts: noAccounts },
+      '../services/codexService': { listCodexAccounts: scope?.codexAccounts ?? noAccounts },
       '../stores/usePlatformLayoutStore': {
         usePlatformLayoutStore: (select: (state: { orderedPlatformIds: string[] }) => unknown) =>
           select({ orderedPlatformIds: [] }),
@@ -99,6 +103,7 @@ async function settingsFixture() {
       console: { ...console, error() {} },
     });
     h.render(() => h.exports.useSettingsPageController());
+    if (scope?.replayEffects) h.replayEffects();
     return h;
   };
   let harness = mountController();
@@ -147,6 +152,21 @@ async function settingsFixture() {
     },
   };
 }
+
+test('StrictMode effect replay loads general settings and saves the first edit', async () => {
+  const fixture = await settingsFixture({ replayEffects: true });
+  await fixture.flushDebounce();
+  assert.equal(fixture.writes.length, 0);
+
+  fixture.controls().setThemeColor('nord');
+  fixture.controls();
+  await fixture.flushDebounce();
+  assert.deepEqual(fixture.writes.map(({ updates }) => updates), [{ theme_color: 'nord' }]);
+  fixture.writes[0].result.resolve();
+  await settlePromises();
+  assert.equal(fixture.saved().theme_color, 'nord');
+  assert.equal(fixture.notifications(), 1);
+});
 
 test('general settings saves an edit reverted while the previous value is being written', async () => {
   const fixture = await settingsFixture();
@@ -361,4 +381,16 @@ test('reopening settings after unmount waits for pending writes so reverting to 
   fixture.writes[1].result.resolve();
   await settlePromises();
   assert.equal(fixture.saved().theme_color, 'default');
+});
+
+test('a slow or failed Codex account read cannot hide Antigravity auto-switch groups', async () => {
+  const codex = deferred<never[]>();
+  const page = await settingsFixture({
+    groups: async () => [{ id: 'ready' }],
+    codexAccounts: () => codex.promise,
+  });
+  assert.equal(page.controls().antigravityAccountGroups[0]?.id, 'ready');
+  codex.reject(new Error('read failed'));
+  await settlePromises();
+  assert.equal(page.controls().antigravityAccountGroups[0]?.id, 'ready');
 });
