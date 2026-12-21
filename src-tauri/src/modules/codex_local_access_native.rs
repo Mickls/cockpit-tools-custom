@@ -212,6 +212,7 @@ struct NativeHostBridge {
     gates: Mutex<HashMap<String, Arc<Semaphore>>>,
     account_waiters: AtomicU64,
     cooldowns: Mutex<HashMap<NativeCooldownKey, NativeCooldown>>,
+    audio_hints: Mutex<NativeAudioHints>,
     cooling_disabled: AtomicBool,
     clients: Mutex<NativeHttpClientCache>,
     tls_roots: Arc<TokioMutex<Option<(Instant, Arc<rustls::RootCertStore>)>>>,
@@ -771,7 +772,40 @@ fn native_quota(account: &CodexAccount) -> i32 {
 
 include!("codex_local_access_native_scheduler.rs");
 
+fn native_thread_choice_removed(
+    collection: &CodexLocalAccessCollection,
+    caller: &native_contract::Caller,
+    account: &str,
+) -> Result<bool, native_contract::ServiceError> {
+    let key = native_caller_key(collection, caller)?;
+    if caller.id == NATIVE_INTERNAL_CALLER || key.is_some_and(|k|
+        k.provider_gateway.is_some() || k.workbuddy_delegate.is_some() || k.model_routing.is_some()
+    ) {
+        return Ok(false);
+    }
+    let members = key.filter(|k| !api_key_inherits_account_pool(k))
+        .map_or(&collection.account_ids, |k| &k.account_ids);
+    Ok(!members.iter().any(|id| id == account))
+}
+
 impl native_contract::Host for NativeHostBridge {
+    fn thread_choice_removed<'a>(
+        &'a self, caller: &'a native_contract::Caller, account: &'a str,
+    ) -> futures_util::future::BoxFuture<'a, Result<bool, native_contract::ServiceError>> {
+        Box::pin(async move {
+            if self.profile_dir.is_some() {
+                return Ok(false);
+            }
+            if let Some(collection) = &self.collection_override {
+                return native_thread_choice_removed(collection, caller, account);
+            }
+            let runtime = gateway_runtime().lock().await;
+            let collection = runtime.collection.as_ref()
+                .ok_or_else(|| native_error(503, "service_unavailable", "API service is not configured"))?;
+            native_thread_choice_removed(collection, caller, account)
+        })
+    }
+
     fn switch_notice<'a>(&'a self, caller: &'a native_contract::Caller, from: &'a str, to: &'a str,
         model: &'a str, reason: String) -> futures_util::future::BoxFuture<'a, Option<String>> {
         Box::pin(async move {
@@ -1233,6 +1267,21 @@ impl native_contract::Host for NativeHostBridge {
                 websocket_heartbeat: Duration::from_millis(limits.websocket_heartbeat_interval_ms),
             })
         })
+    }
+
+    fn route_audio_candidate<'a>(
+        &'a self, caller: &'a native_contract::Caller, request: native_contract::RouteRequest,
+    ) -> futures_util::future::BoxFuture<'a, Result<(native_contract::Route, Option<native_contract::RouteCommit<'a>>), native_contract::ServiceError>> {
+        Box::pin(async move {
+            let (route, commit) = native_select_candidate(self, caller, request, false).await?;
+            Ok((route, Some(commit)))
+        })
+    }
+
+    fn note_astra_audio_rejection(&self, caller: &native_contract::Caller, route: &native_contract::Route) {
+        if let Ok(mut hints) = self.audio_hints.lock() {
+            hints.note(&caller.id, &route.account_id, Instant::now());
+        }
     }
 
     fn capability_fallback_decision<'a>(

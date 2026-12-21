@@ -140,9 +140,12 @@ test("unknown draft state and invalid local files cannot reach mutation", async 
 
 test("a draft confirmed by ID tolerates a temporary tag lookup 404", async (t) => {
   const calls = [];
+  const repo = "example/custom-distribution";
   await uploadReleaseAssets("v2.0.1294", assets(t, ["asset.zip"]), {
+    repo,
     retryDraftVisibility: true,
     run(args) {
+      assert.deepEqual(args.slice(3, 5), ["--repo", repo]);
       calls.push(args[1]);
       return calls.length === 1 ? failure("HTTP 404") : success(args[1] === "view" ? "true" : "");
     },
