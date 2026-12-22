@@ -3003,10 +3003,50 @@ pub fn init_server_status(actual_port: u16, auth_token: String) -> Result<(), St
         automation_version: super::automation_protocol::VERSION,
         automation_switch_targets: vec![super::automation_protocol::CODEBUDDY_CN_CLI_TARGET.into()],
         automation_query_targets: vec![super::automation_protocol::CODEBUDDY_CN_CLI_TARGET.into()],
-        automation_features: vec![super::automation_protocol::CLIENT_ACTIONS_FEATURE.into()],
+        automation_features: vec![
+            super::automation_protocol::CLIENT_ACTIONS_FEATURE.into(),
+            super::automation_protocol::PELICAN_TESTS_FEATURE.into(),
+        ],
     };
 
     save_server_status(&status)?;
 
     Ok(())
+}
+
+/// 清理服务状态（WebSocket 服务禁用或停止时调用）
+pub fn clear_server_status() -> Result<(), String> {
+    if let Ok(mut state) = get_runtime_state().write() {
+        state.actual_port = None;
+    }
+
+    let status_path = get_server_status_path()?;
+    clear_server_status_file(&status_path)
+}
+
+fn clear_server_status_file(status_path: &std::path::Path) -> Result<(), String> {
+    match fs::remove_file(status_path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("清理服务状态文件失败: {}", e)),
+    }
+}
+
+#[cfg(test)]
+mod server_status_tests {
+    use super::clear_server_status_file;
+
+    #[test]
+    fn clear_server_status_file_removes_stale_file_and_ignores_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("server.json");
+        std::fs::write(&path, r#"{"ws_port":19528}"#).unwrap();
+        assert!(path.exists());
+
+        clear_server_status_file(&path).unwrap();
+        assert!(!path.exists());
+
+        // Missing file is a no-op
+        clear_server_status_file(&path).unwrap();
+    }
 }
