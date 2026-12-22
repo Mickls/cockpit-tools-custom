@@ -124,6 +124,7 @@ test('a failed manifest replacement restores the previous file without reporting
   await assert.rejects(uploadReleaseAssets(tag, [manifest], {
     releaseId: '42', repo, previousDir, readRemote: () => ({ version: '1.6.3' }),
     run(args) {
+      assert.deepEqual(args.slice(3, 5), ['--repo', repo]);
       if (args[1] === 'view') return { status: 0, stdout: JSON.stringify(release) };
       calls.push(args.at(-1));
       if (args.at(-1) === backup) return { status: 0 };

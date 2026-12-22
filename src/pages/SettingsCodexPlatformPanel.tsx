@@ -6,6 +6,7 @@ import { CodexQuotaHistorySettings } from '../components/codex/CodexQuotaHistory
 import { AutoSwitchAccountScopeSelector } from '../components/AutoSwitchAccountScopeSelector';
 import { CodexContextManagementControl } from '../components/codex/CodexContextManagementControl';
 import { CodexSshSyncSettingsControl } from '../components/codex/CodexSshSyncSettingsControl';
+import { CodexCredentialSyncSettings } from '../components/codex/CodexCredentialSyncSettings';
 import { CodexSessionSettings } from '../components/codex/CodexSessionSettings';
 import { SingleSelectDropdown } from '../components/SingleSelectDropdown';
 import './settings/Settings.css';
@@ -688,6 +689,7 @@ export function SettingsCodexPlatformPanel(props: SettingsPageViewProps) {
                 </>
               )}
 
+              <CodexCredentialSyncSettings />
               <CodexQuotaRecoverySettings variant="settings-row" />
               <CodexQuotaHistorySettings variant="settings-row" />
 
