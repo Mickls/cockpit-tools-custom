@@ -121,7 +121,13 @@
     "cliMissing": "agy를 찾을 수 없습니다. 공식 Antigravity CLI를 설치한 후 다시 시도하세요.",
     "terminalFailed": "터미널을 준비하지 못했습니다. {{error}}",
     "switchedTerminalFailed": "계정은 전환되었지만 터미널을 열지 못했습니다. {{error}}",
-    "quickSwitchSetting": "Antigravity IDE 빠른 전환에 적용됩니다. 계정 대화 상자에서는 실행 여부를 매번 선택할 수 있습니다."
+    "quickSwitchSetting": "Antigravity IDE 빠른 전환에 적용됩니다. 계정 대화 상자에서는 실행 여부를 매번 선택할 수 있습니다.",
+    "syncT3Code": "T3 Code의 Antigravity 계정도 함께 교체",
+    "syncT3CodeHint": "로컬 T3 Code의 Antigravity 제공자 자격 증명을 함께 업데이트합니다(Team / 통합 인증 지원).",
+    "t3CodeSyncFailed": "계정은 전환되었지만 T3 Code 동기화에 실패했습니다. {{error}}",
+    "t3CodeSyncedLive": "T3 Code 동기화됨(즉시 적용)",
+    "t3CodeSyncedSaved": "T3 Code 동기화됨(다음 실행 또는 다시 로드 시 적용)",
+    "t3CodeNotFound": "T3 Code 설치 또는 데이터 디렉터리를 찾을 수 없습니다."
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +216,11 @@
       "historyMissing": "테스트 기록을 찾을 수 없습니다.",
       "invalidId": "기록 식별자가 올바르지 않습니다.",
       "providerUnavailable": "공급자 또는 저장된 API 키를 사용할 수 없습니다.",
-      "providerChanged": "공급자 주소나 프로토콜이 변경되었습니다. 새 테스트를 시작하세요."
+      "providerChanged": "공급자 주소나 프로토콜이 변경되었습니다. 새 테스트를 시작하세요.",
+      "fingerprintDataUnavailable": "참조 감지기 데이터를 불러올 수 없습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.",
+      "fingerprintImageRequired": "이미지 모드에서는 시작 전에 챌린지 이미지를 렌더링해야 합니다.",
+      "fingerprintImageFailed": "챌린지 이미지 렌더링에 실패했습니다.",
+      "fingerprintProbeUnavailable": "이 대상에서는 토크나이저 탐색을 사용할 수 없습니다."
     },
     "title": "계정 성능 검사",
     "description": "같은 문제로 계정 성능을 병렬 비교합니다. 한 문제로 성능 저하를 판단할 수 없습니다.",
@@ -283,7 +293,93 @@
     "providerModelMismatch": "모델 불일치: 요청 {{requested}}, 응답 {{responded}}.",
     "providerSearch": "공급자 또는 키 이름 검색",
     "providerEmpty": "일치하는 공급자가 없습니다",
-    "providerClear": "선택 해제"
+    "providerClear": "선택 해제",
+    "fingerprint": {
+      "modeSwitchAria": "테스트 모드",
+      "modeBenchmark": "능력 벤치마크",
+      "modeFingerprint": "모델 지문",
+      "resultsTitle": "모델 지문 감지 결과",
+      "description": "Dubias의 3회 난수 출력 선호도로 실제 모델을 판별합니다. 공식 OAuth 계정과 API 공급자를 한 배치에서 함께 비교할 수 있습니다.",
+      "disclaimer": "확률은 Dubias 참조 뱅크 내 폐쇄 집합 상대 추정치이며 교차 검증 용도로만 참고하세요.",
+      "bankTitle": "Dubias 참조 뱅크",
+      "bankReady": "{{models}}개 모델 · 빌드 {{date}}",
+      "bankWillDownload": "미다운로드(첫 실행 시 약 7.5 MB 자동 다운로드)",
+      "bankRefresh": "업데이트 확인",
+      "bankDownloadNow": "지금 다운로드",
+      "bankModels": "참조 모델 {{count}}개",
+      "bankBuiltAt": "빌드 시각",
+      "sourceAccounts": "공식 계정",
+      "sourceProviders": "API 공급자",
+      "mixedBatchHint": "두 탭을 모두 선택해 한 배치에서 나란히 비교할 수 있습니다.",
+      "accountModel": "계정 모델",
+      "advancedOptions": "고급 옵션",
+      "imageModeLabel": "이미지 챌린지 모드",
+      "imageModeHelp": "프롬프트를 무작위 흑백 PNG로 렌더링해 중계 서버 키워드 차단을 줄입니다. 비전 입력 지원 모델이 필요합니다.",
+      "imageModeBadge": "이미지 모드",
+      "tokenizerOptionLabel": "차분 토크나이저 탐색",
+      "tokenizerOptionHelp": "12–22회의 짧은 추가 요청으로 토크나이저를 식별하고 입력 기준선 변동을 감지합니다.",
+      "tokenizerLabel": "토크나이저",
+      "tokenizerProbing": "탐색 중 {{done}}/{{total}}",
+      "tokenizerClass": "토크나이저 분류",
+      "rawTokenizerReport": "원본 토크나이저 보고서",
+      "requestSummary": "대상 {{targets}}개 · 기본 요청 {{requests}}회",
+      "probeExtraSummary": "추가 토크나이저 탐색 최대 {{max}}회",
+      "preparingImages": "챌린지 이미지 렌더링 중…",
+      "startAction": "지문 감지 시작",
+      "requested": "요청 모델",
+      "returned": "응답 모델",
+      "challengeIndex": "라운드 {{index}}",
+      "prediction": "예측 모델",
+      "probUnavailable": "미보정",
+      "sequencePassed": "수열 검증 통과",
+      "baselineDriftHint": "동일한 기준선 요청의 입력 토큰 수가 달라졌습니다({{start}} → {{end}}). 동적 삽입 내용, 라우팅 변경 또는 사용량 집계 차이가 있을 수 있습니다.",
+      "baselineRange": "기준선 토큰: {{start}} → {{end}}",
+      "stopProbe": "보조 탐색 중지",
+      "inspectDetails": "상세 보기",
+      "detailOverview": "후보 순위",
+      "detailSamples": "3회 수집",
+      "detailTokenizer": "토크나이저 보고서",
+      "transport": "전송 경로",
+      "family": "모델 계열",
+      "probability": "신뢰도",
+      "score": "점수",
+      "phase": {
+        "preparing": "참조 데이터 준비 중…",
+        "sampling": "3회 챌린지 수집 중…",
+        "scoring": "지문 점수 계산 중…",
+        "probing": "토크나이저 탐색 실행 중…",
+        "finished": "완료됨"
+      },
+      "verdict": {
+        "match": "요청 모델과 일치",
+        "same_family": "동일 계열·다른 버전",
+        "mismatch": "요청 모델과 큰 차이",
+        "low_confidence": "신뢰도 낮음",
+        "unlisted": "참조 뱅크 미등록 모델",
+        "not_model": "비정상 수열 — 순위 보류",
+        "unscorable": "유효 숫자 부족으로 채점 불가"
+      },
+      "warning": {
+        "response_model_changed": "검사 중 응답 모델 변경됨",
+        "low_confidence": "신뢰도 75% 미만",
+        "sequence_rejected": "수열 이상 감지",
+        "baseline_drift": "입력 기준선 변동",
+        "partial_samples": "일부 샘플만 유효",
+        "calibration_unavailable": "확률 보정 불가",
+        "claimed_model_unlisted": "요청 모델 미등록"
+      },
+      "tokenizerStatus": {
+        "pending": "대기 중",
+        "running": "탐색 중",
+        "completed": "완료",
+        "stopped": "조기 중지됨",
+        "unavailable": "입력 토큰 정보 없음",
+        "failed": "탐색 실패"
+      },
+      "effortDefault": "기본값 (생략)",
+      "effortNone": "없음",
+      "effortMinimal": "최소"
+    }
   },
   "proxyManagement": {
     "subtitle": "공유 프록시, 기본 경로, 계정 연결을 관리합니다.",
@@ -1596,6 +1692,8 @@
     "subtitle": "Cockpit Tools 환경을 설정합니다.",
     "tabs": {
       "general": "일반",
+      "appearance": "모양",
+      "platforms": "플랫폼",
       "network": "네트워크",
       "about": "정보",
       "data": "데이터 관리"
@@ -1988,6 +2086,7 @@
       "orcaAppPathDesc": "비워 두면 기본 설치 경로를 사용합니다"
     },
     "network": {
+      "externalTitle": "외부 네트워크",
       "apiTitle": "반중력 조종석 API",
       "wsService": "WebSocket 서비스",
       "wsServiceDesc": "외부 프로그램(예: VS Code 확장 프로그램)의 연결을 허용합니다",
@@ -2460,7 +2559,9 @@
           "verifyFailed": "다운로드한 agy 실행 검증에 실패하여 기존 파일을 유지했습니다.",
           "generic": "agy 설치 실패: {{error}}"
         }
-      }
+      },
+      "unsupported": "이 Team / Enterprise 계정은 할당량 표시를 지원하지 않습니다",
+      "unsupportedShort": "할당량 미지원"
     },
     "recycleBinDescription": "삭제된 계정은 로컬에 보관되며 복원하거나 내보낼 수 있습니다. 복원 시 활성 계정이 바뀌거나 클라이언트가 자동으로 실행되지 않습니다.",
     "autoSwitch": {
@@ -2482,7 +2583,9 @@
     "confirmDelete": "{{email}} 계정을 삭제하시겠습니까?",
     "badge": {
       "gcpTos": "GCP ToS 계정",
-      "gcpTosTitle": "GCP ToS 계정"
+      "gcpTosTitle": "GCP ToS 계정",
+      "unifiedAuth": "통합 인증",
+      "unifiedAuthTitle": "agy 통합 OAuth로 로그인됨(Team / Enterprise 호환)"
     },
     "columns": {
       "email": "이메일",
@@ -3217,6 +3320,16 @@
     "other_group": "기타 모델"
   },
   "codex": {
+    "skydive": {
+      "enabled": "사용 가능",
+      "disabled": "사용 불가",
+      "unknown": "상태 알 수 없음",
+      "promoLimit": "주 60분 · 남은 시간 알 수 없음",
+      "trialRemaining": "약 {{minutes}} / 60분 남음",
+      "resetAt": "초기화 {{date}}",
+      "shared": "Codex 및 ChatGPT Work와 공유하는 한도",
+      "limitUnknown": "한도 알 수 없음"
+    },
     "acpLaunch": {
       "effortManagedByModel": "모델에서 지정",
       "instanceUnavailable": "이 인스턴스는 더 이상 사용할 수 없습니다. 미리보기를 다시 열어 다른 인스턴스를 선택하세요.",
@@ -10414,7 +10527,11 @@
       "7d": "최근 7일",
       "30d": "최근 30일",
       "month": "이번 달",
-      "all": "전체 기간"
+      "all": "전체 기간",
+      "custom": "사용자 지정 기간",
+      "customInterval": "날짜 범위",
+      "customFrom": "시작 날짜",
+      "customTo": "종료 날짜"
     },
     "granularity": {
       "label": "집계 단위",
@@ -10434,7 +10551,9 @@
       "workspaceLabel": "작업 공간",
       "allModels": "모든 모델",
       "allWorkspaces": "모든 작업 공간",
-      "searchPlaceholder": "제목, 세션 ID, 작업 공간, 모델 검색…"
+      "searchPlaceholder": "제목, 세션 ID, 작업 공간, 모델 검색…",
+      "accountLabel": "계정",
+      "allAccounts": "전체 계정"
     },
     "dataDir": {
       "label": "데이터 폴더:",
@@ -10619,6 +10738,45 @@
         "weeklyRemaining": "주간 잔여",
         "resetAt": "주간 초기화",
         "windowDrop": "구간 감소"
+      },
+      "smart": {
+        "subtitle": "최근 할당량 차감과 로컬 사용량을 자동 결합해 Pro / Ultra 100% 주간 API 환산 가치와 Gemini 4 Neon 토큰을 계산합니다.",
+        "tierCardTitle": "{{tier}} 주간 할당량 환산",
+        "accountCountShort": "{{count}}개 계정",
+        "carpoolBadge": "공유 풀",
+        "carpoolTag": "가족 / 공유 풀",
+        "carpoolShort": "공유",
+        "carpoolTooltip": "공유 사용 패턴이 감지되었습니다(약 {{pct}}% 차감이 로컬 유휴 시간에 발생). 단독 고부하 구간으로 100% 용량을 보정합니다.",
+        "weeklyApiValue": "100% 주간 API 환산 가치",
+        "h5PoolInline": "5h 풀 {{usd}} · 5h/주 {{ratio}}×",
+        "pendingSample": "할당량 표본 수집 중…",
+        "neonWeeklyTokens": "Gemini 4 Neon 환산 토큰 (100% 주간)",
+        "neonH5Inline": "5h {{h5}} · 가중 {{rate}}/1M",
+        "neonRateOnly": "가중 단가 {{rate}}/1M",
+        "cacheBasis": "캐시 적중 {{pct}}% · 최근 {{days}}일 자동 보정",
+        "remainingNeon": "예상 잔여: {{tokens}} Neon",
+        "carpoolSectionTitle": "Ultra 공유 풀 · 이 기기 사용량",
+        "carpoolSectionHint": "현재 주기에서 공유 풀 전체 소모량과 이 기기의 사용 비중을 분리해 표시합니다",
+        "viewAccountUsage": "사용량 보기",
+        "localWeeklyUsed": "이 기기 사용 (주간)",
+        "localH5Used": "이 기기 사용 (5시간)",
+        "poolTotalUsed": "풀 전체 {{pct}}",
+        "weeklyResetLabel": "주간 초기화: {{time}}",
+        "h5ResetLabel": "5h 초기화: {{time}}",
+        "local7dSummary": "이 기기 최근 7일: {{usd}} ({{tokens}})",
+        "modelTableTitle": "{{tier}} 모델별 환산 토큰 용량",
+        "showNeonOnly": "Neon만 보기",
+        "showAllModels": "전체 모델",
+        "accountsTitle": "계정별 할당량 및 이 기기 사용 내역",
+        "accountsHint": "총 {{total}}개 계정 · 우측 버튼으로 해당 계정 세션 사용량 필터링",
+        "colLocalQuota": "이 기기 사용 (주 / 5h)",
+        "colLocal7d": "이 기기 (7일)",
+        "colLocalWindow": "이 기기 (선택 기간)",
+        "range14d": "최근 14일",
+        "customStart": "시작 시간",
+        "customEnd": "종료 시간",
+        "local7dTitle": "{{turns}}턴 · {{tokens}}",
+        "inspectBtn": "사용량"
       }
     },
     "forecast": {
@@ -10983,6 +11141,14 @@
         "interrupted": "{{host}} 동기화가 중단되었습니다. 해당 SSH 창을 확인하세요.",
         "cancelled": "{{host}} 동기화가 취소되었습니다."
       }
+    },
+    "powertoolsSync": {
+      "title": "agy-powertools와 계정 자동 양방향 동기화",
+      "description": "사용 설정하면 Antigravity 데스크톱 계정 전환 및 백그라운드 확인 시 Cockpit Tools와 agy-powertools 간의 사용 가능한 계정과 현재 로그인 상태를 양방향 동기화합니다.",
+      "syncNow": "지금 동기화",
+      "pendingSwitch": "Powertools가 계정 전환 중이므로 이번 동기화를 건너뛰었습니다.",
+      "syncedSummary": "동기화 완료: Cockpit으로 {{imported}}개 가져오기/업데이트, Powertools로 {{exported}}개 동기화됨.",
+      "syncFailed": "동기화 실패: {{error}}"
     },
     "proxy": {
       "followHint": "설정의 전역 프록시를 사용합니다. 비활성화된 경우 기본 네트워크를 사용합니다.",

@@ -121,7 +121,13 @@
     "cliMissing": "Nie znaleziono agy. Zainstaluj oficjalny Antigravity CLI i spróbuj ponownie.",
     "terminalFailed": "Nie można przygotować terminala. {{error}}",
     "switchedTerminalFailed": "Konto zostało przełączone, ale nie udało się otworzyć terminala. {{error}}",
-    "quickSwitchSetting": "Dotyczy szybkiego przełączania w Antigravity IDE. W oknie konta można za każdym razem wybrać, czy uruchomić klienta."
+    "quickSwitchSetting": "Dotyczy szybkiego przełączania w Antigravity IDE. W oknie konta można za każdym razem wybrać, czy uruchomić klienta.",
+    "syncT3Code": "Zastąp także konto Antigravity w T3 Code",
+    "syncT3CodeHint": "Aktualizuje lokalne dane logowania dostawcy Antigravity w T3 Code (obsługuje tokeny Team / zunifikowane).",
+    "t3CodeSyncFailed": "Przełączono konto, ale synchronizacja z T3 Code nie powiodła się. {{error}}",
+    "t3CodeSyncedLive": "Zsynchronizowano T3 Code (zastosowano od razu)",
+    "t3CodeSyncedSaved": "Zsynchronizowano T3 Code (zostanie zastosowane przy następnym uruchomieniu lub przeładowaniu)",
+    "t3CodeNotFound": "Nie znaleziono instalacji ani katalogu danych T3 Code."
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +216,11 @@
       "historyMissing": "Nie znaleziono wpisu testu.",
       "invalidId": "Nieprawidłowy identyfikator wpisu.",
       "providerUnavailable": "Dostawca lub zapisany klucz API jest niedostępny.",
-      "providerChanged": "Adres lub protokół uległ zmianie. Rozpocznij nowy test."
+      "providerChanged": "Adres lub protokół uległ zmianie. Rozpocznij nowy test.",
+      "fingerprintDataUnavailable": "Nie udało się pobrać danych detektora. Sprawdź sieć i spróbuj odświeżyć.",
+      "fingerprintImageRequired": "Tryb obrazkowy wymaga wyrenderowania grafik wyzwań przed startem.",
+      "fingerprintImageFailed": "Nie udało się wyrenderować grafik wyzwań.",
+      "fingerprintProbeUnavailable": "Sonda tokenizera jest niedostępna dla tego celu."
     },
     "title": "Test konta",
     "description": "Porównuj konta równolegle dla tego samego polecenia. Jedno pytanie nie dowodzi spadku możliwości.",
@@ -283,7 +293,93 @@
     "providerModelMismatch": "Inny model: żądano {{requested}}, otrzymano {{responded}}.",
     "providerSearch": "Szukaj dostawcy lub nazwy klucza",
     "providerEmpty": "Brak pasujących dostawców",
-    "providerClear": "Wyczyść wybór"
+    "providerClear": "Wyczyść wybór",
+    "fingerprint": {
+      "modeSwitchAria": "Tryb testu",
+      "modeBenchmark": "Test możliwości",
+      "modeFingerprint": "Odcisk modelu",
+      "resultsTitle": "Wyniki odcisku modelu",
+      "description": "Identyfikuje rzeczywisty model na podstawie preferencji liczb losowych Dubias w 3 niezależnych rundach. Łączy oficjalne konta OAuth i dostawców API w jednej partii.",
+      "disclaimer": "Prawdopodobieństwa są względne w ramach bazy Dubias i służą wyłącznie do weryfikacji krzyżowej.",
+      "bankTitle": "Baza referencyjna Dubias",
+      "bankReady": "{{models}} modeli · wersja {{date}}",
+      "bankWillDownload": "Niepobrana (~7,5 MB zostanie pobrane automatycznie przy pierwszym uruchomieniu)",
+      "bankRefresh": "Sprawdź",
+      "bankDownloadNow": "Pobierz teraz",
+      "bankModels": "{{count}} modeli referencyjnych",
+      "bankBuiltAt": "Zbudowano",
+      "sourceAccounts": "Konta oficjalne",
+      "sourceProviders": "Dostawcy API",
+      "mixedBatchHint": "Możesz zaznaczyć obie karty, aby porównać je w jednej partii.",
+      "accountModel": "Model kont",
+      "advancedOptions": "Opcje zaawansowane",
+      "imageModeLabel": "Tryb wyzwań obrazkowych",
+      "imageModeHelp": "Renderuje polecenia jako losowe PNG w skali szarości, ograniczając filtry słów kluczowych proxy. Wymaga modelu z wizją.",
+      "imageModeBadge": "Tryb obrazu",
+      "tokenizerOptionLabel": "Różnicowa sonda tokenizera",
+      "tokenizerOptionHelp": "Wysyła 12–22 krótkie dodatkowe zapytania w celu identyfikacji tokenizera i wykrycia dryfu bazy.",
+      "tokenizerLabel": "Tokenizator",
+      "tokenizerProbing": "Sondowanie {{done}}/{{total}}",
+      "tokenizerClass": "Klasa tokenizera",
+      "rawTokenizerReport": "Surowy raport tokenizera",
+      "requestSummary": "{{targets}} celów · {{requests}} żądań głównych",
+      "probeExtraSummary": "+ do {{max}} sond tokenizera",
+      "preparingImages": "Renderowanie obrazów…",
+      "startAction": "Uruchom odcisk",
+      "requested": "Żądany",
+      "returned": "Zwrócony",
+      "challengeIndex": "Runda {{index}}",
+      "prediction": "Przewidywany model",
+      "probUnavailable": "Bez kalibracji",
+      "sequencePassed": "Sekwencja poprawna",
+      "baselineDriftHint": "Liczba tokenów wejściowych zmieniła się między identycznymi zapytaniami bazowymi ({{start}} → {{end}}). Możliwa dynamiczna treść, zmiana trasowania lub różnica zliczania.",
+      "baselineRange": "Tokeny bazowe: {{start}} → {{end}}",
+      "stopProbe": "Zatrzymaj sondę",
+      "inspectDetails": "Szczegóły",
+      "detailOverview": "Kandydaci",
+      "detailSamples": "Próbki",
+      "detailTokenizer": "Tokenizator",
+      "transport": "Kanał",
+      "family": "Rodzina",
+      "probability": "Pewność",
+      "score": "Wynik",
+      "phase": {
+        "preparing": "Przygotowanie danych…",
+        "sampling": "Zbieranie 3 rund…",
+        "scoring": "Obliczanie odcisku…",
+        "probing": "Trwa sonda tokenizera…",
+        "finished": "Zakończono"
+      },
+      "verdict": {
+        "match": "Zgodny z żądanym modelem",
+        "same_family": "Ta sama rodzina, inny wariant",
+        "mismatch": "Różni się od deklarowanego modelu",
+        "low_confidence": "Niska pewność",
+        "unlisted": "Modelu brak w bazie",
+        "not_model": "Nieprawidłowa sekwencja — ranking wstrzymany",
+        "unscorable": "Zbyt mało poprawnych liczb"
+      },
+      "warning": {
+        "response_model_changed": "Zwracany model zmienił się podczas testu",
+        "low_confidence": "Pewność poniżej 75%",
+        "sequence_rejected": "Wykryto anomalię sekwencji",
+        "baseline_drift": "Dryf wejściowej bazy",
+        "partial_samples": "Częściowe próbki",
+        "calibration_unavailable": "Kalibracja niedostępna",
+        "claimed_model_unlisted": "Deklarowany model nieujęty"
+      },
+      "tokenizerStatus": {
+        "pending": "Oczekuje",
+        "running": "Sondowanie",
+        "completed": "Ukończono",
+        "stopped": "Zatrzymano wcześnie",
+        "unavailable": "Brak danych użycia",
+        "failed": "Błąd sondy"
+      },
+      "effortDefault": "Domyślnie (pomiń)",
+      "effortNone": "Brak",
+      "effortMinimal": "Minimalny"
+    }
   },
   "proxyManagement": {
     "subtitle": "Zarządzaj wspólnymi serwerami proxy, trasą domyślną i powiązaniami kont.",
@@ -1596,6 +1692,8 @@
     "subtitle": "Dostosuj działanie narzędzi Cockpit Tools.",
     "tabs": {
       "general": "Ogólne",
+      "appearance": "Wygląd",
+      "platforms": "Platformy",
       "network": "Sieć",
       "about": "O aplikacji",
       "data": "Zarządzanie danymi"
@@ -1988,6 +2086,7 @@
       "orcaAppPathDesc": "Pozostaw puste, aby użyć ścieżki domyślnej"
     },
     "network": {
+      "externalTitle": "Sieć zewnętrzna",
       "apiTitle": "API kokpitu antygrawitacyjnego",
       "wsService": "Usługa WebSocket",
       "wsServiceDesc": "Zezwalaj na połączenie programom zewnętrznym (np. rozszerzenie VS Code)",
@@ -2460,7 +2559,9 @@
           "verifyFailed": "Pobrany plik agy nie uruchomił się poprawnie. Zachowano dotychczasowe pliki.",
           "generic": "Błąd instalacji agy: {{error}}"
         }
-      }
+      },
+      "unsupported": "Wyświetlanie limitu nie jest obsługiwane dla tego konta Team / Enterprise",
+      "unsupportedShort": "Brak limitu"
     },
     "recycleBinDescription": "Usunięte konta są przechowywane lokalnie i można je przywrócić lub wyeksportować. Przywrócenie nie przełącza aktywnego konta ani nie uruchamia klienta automatycznie.",
     "autoSwitch": {
@@ -2482,7 +2583,9 @@
     "confirmDelete": "Czy na pewno chcesz usunąć konto {{email}}?",
     "badge": {
       "gcpTos": "Konto GCP ToS",
-      "gcpTosTitle": "Konto GCP ToS"
+      "gcpTosTitle": "Konto GCP ToS",
+      "unifiedAuth": "Zunifikowane",
+      "unifiedAuthTitle": "Zalogowano przez zunifikowane agy OAuth (zgodne z Team / Enterprise)"
     },
     "columns": {
       "email": "E-mail",
@@ -3217,6 +3320,16 @@
     "other_group": "Inne modele"
   },
   "codex": {
+    "skydive": {
+      "enabled": "Dostępne",
+      "disabled": "Niedostępne",
+      "unknown": "Nieznany stan",
+      "promoLimit": "60 min/tydz. · pozostały czas nieznany",
+      "trialRemaining": "Pozostało ≈{{minutes}} / 60 min",
+      "resetAt": "Odnowienie {{date}}",
+      "shared": "Limit współdzielony z Codex i ChatGPT Work",
+      "limitUnknown": "Nieznany limit"
+    },
     "acpLaunch": {
       "effortManagedByModel": "Ustala model",
       "instanceUnavailable": "Ta instancja jest już niedostępna. Otwórz ponownie podgląd i wybierz inną.",
@@ -10414,7 +10527,11 @@
       "7d": "Ostatnie 7 dni",
       "30d": "Ostatnie 30 dni",
       "month": "Ten miesiąc",
-      "all": "Cały okres"
+      "all": "Cały okres",
+      "custom": "Własny zakres",
+      "customInterval": "Zakres dat",
+      "customFrom": "Data od",
+      "customTo": "Data do"
     },
     "granularity": {
       "label": "Szczegółowość",
@@ -10434,7 +10551,9 @@
       "workspaceLabel": "Obszar roboczy",
       "allModels": "Wszystkie modele",
       "allWorkspaces": "Wszystkie obszary",
-      "searchPlaceholder": "Szukaj tytułu, ID sesji, folderu, modelu…"
+      "searchPlaceholder": "Szukaj tytułu, ID sesji, folderu, modelu…",
+      "accountLabel": "Konto",
+      "allAccounts": "Wszystkie konta"
     },
     "dataDir": {
       "label": "Folder danych:",
@@ -10619,6 +10738,45 @@
         "weeklyRemaining": "Pozostało tyg.",
         "resetAt": "Reset tygodniowy",
         "windowDrop": "Spadek w oknie"
+      },
+      "smart": {
+        "subtitle": "Automatycznie szacuje tygodniową równowartość API i tokeny Gemini 4 Neon dla Pro / Ultra bez ręcznego wybierania cykli.",
+        "tierCardTitle": "Tygodniowy ekwiwalent {{tier}}",
+        "accountCountShort": "{{count}} kont",
+        "carpoolBadge": "Pula współdzielona",
+        "carpoolTag": "Rodzinna / współdzielona",
+        "carpoolShort": "Wspólna",
+        "carpoolTooltip": "Wykryto pulę współdzieloną (~{{pct}}% spadków bez aktywności lokalnej). Pojemność kalibrowana na godzinach lokalnego obciążenia.",
+        "weeklyApiValue": "Tygodniowa wartość API (100%)",
+        "h5PoolInline": "Pula 5h {{usd}} · 5h/tydz {{ratio}}×",
+        "pendingSample": "Zbieranie próbek limitów…",
+        "neonWeeklyTokens": "Tokeny Gemini 4 Neon (100% tydz.)",
+        "neonH5Inline": "5 godz. {{h5}} · {{rate}}/1M",
+        "neonRateOnly": "Stawka {{rate}}/1M",
+        "cacheBasis": "Cache {{pct}}% · Kalibracja {{days}} dni",
+        "remainingNeon": "Szac. pozostało: {{tokens}} Neon",
+        "carpoolSectionTitle": "Wspólna pula Ultra · Zużycie tego urządzenia",
+        "carpoolSectionHint": "Oddziela zużycie lokalnego komputera od łącznego zużycia grupy rodzinnej",
+        "viewAccountUsage": "Zobacz zużycie",
+        "localWeeklyUsed": "To urządzenie (Tydzień)",
+        "localH5Used": "To urządzenie (Okno 5h)",
+        "poolTotalUsed": "Łącznie w puli {{pct}}",
+        "weeklyResetLabel": "Reset tygodniowy: {{time}}",
+        "h5ResetLabel": "Reset 5h: {{time}}",
+        "local7dSummary": "To urządzenie 7d: {{usd}} ({{tokens}})",
+        "modelTableTitle": "Równoważna pojemność modeli ({{tier}})",
+        "showNeonOnly": "Tylko Neon",
+        "showAllModels": "Wszystkie modele",
+        "accountsTitle": "Limity i lokalne zużycie wg konta",
+        "accountsHint": "{{total}} kont · Kliknij, aby przefiltrować sesje danego konta",
+        "colLocalQuota": "To urządzenie (Tydz. / 5h)",
+        "colLocal7d": "To urządzenie (7d)",
+        "colLocalWindow": "To urządzenie (Zakres)",
+        "range14d": "Ostatnie 14 dni",
+        "customStart": "Początek",
+        "customEnd": "Koniec",
+        "local7dTitle": "{{turns}} tur · {{tokens}}",
+        "inspectBtn": "Zużycie"
       }
     },
     "forecast": {
@@ -10983,6 +11141,14 @@
         "interrupted": "Synchronizacja z {{host}} została przerwana. Sprawdź okno SSH.",
         "cancelled": "Synchronizacja z {{host}} została anulowana."
       }
+    },
+    "powertoolsSync": {
+      "title": "Automatyczna dwukierunkowa synchronizacja z agy-powertools",
+      "description": "Automatycznie synchronizuje kwalifikujące się konta Antigravity oraz aktywne logowanie między Cockpit Tools a agy-powertools podczas przełączania na pulpicie i kontroli w tle.",
+      "syncNow": "Synchronizuj teraz",
+      "pendingSwitch": "Pominięto synchronizację, ponieważ Powertools jest w trakcie przełączania konta.",
+      "syncedSummary": "Synchronizacja zakończona: {{imported}} zaimportowano/zaktualizowano w Cockpit, {{exported}} zsynchronizowano z Powertools.",
+      "syncFailed": "Synchronizacja nie powiodła się: {{error}}"
     },
     "proxy": {
       "followHint": "Używa globalnego proxy z ustawień; gdy wyłączone, używa sieci domyślnej.",

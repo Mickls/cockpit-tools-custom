@@ -278,6 +278,7 @@ interface GeneralConfig extends AntigravityDesktopSettings {
   codex_hide_relay_quota?: boolean;
   top_right_ad_visible?: boolean;
   antigravity_dual_switch_no_restart_enabled: boolean;
+  antigravity_powertools_auto_sync?: boolean;
   auto_switch_claude_enabled?: boolean;
   auto_switch_claude_threshold?: number | null;
   auto_switch_antigravity_enabled?: boolean;
@@ -477,7 +478,9 @@ export function useSettingsPageController() {
   const isLinux = usePlatformRuntimeSupport('linux-only');
   const sideNavLayoutMode = useSideNavLayoutStore((state) => state.mode);
   const setSideNavLayoutMode = useSideNavLayoutStore((state) => state.setMode);
-  const [activeTab, setActiveTab] = useState<'general' | 'network' | 'data' | 'about'>('general');
+  const [activeTab, setActiveTab] = useState<
+    'general' | 'appearance' | 'platforms' | 'network' | 'data' | 'about'
+  >('general');
   const [availableTerminals, setAvailableTerminals] = useState<string[]>(['system']);
 
   useEffect(() => {
@@ -773,6 +776,7 @@ export function useSettingsPageController() {
   const [codexHideRelayQuota, setCodexHideRelayQuota] = useState(false);
   const [topRightAdVisible, setTopRightAdVisible] = useState(true);
   const [antigravityDualSwitchNoRestartEnabled, setAntigravityDualSwitchNoRestartEnabled] = useState(false);
+  const [antigravityPowertoolsAutoSync, setAntigravityPowertoolsAutoSync] = useState(false);
   const [autoSwitchEnabled, setAutoSwitchEnabled] = useState(false);
   const [autoSwitchWeeklyResetFirst, setAutoSwitchWeeklyResetFirst] = useState(false);
   const [autoSwitchThreshold, setAutoSwitchThreshold] = useState('20');
@@ -939,7 +943,7 @@ export function useSettingsPageController() {
 
   useEffect(() => {
     let mounted = true;
-    if (activeTab === 'general') {
+    if (activeTab === 'general' || activeTab === 'platforms') {
       const load = <T,>(read: () => Promise<T>, apply: (items: T) => void) => {
         void read().then((items) => {
           if (mounted) apply(items);
@@ -1325,6 +1329,7 @@ export function useSettingsPageController() {
       codex_hide_relay_quota: codexHideRelayQuota,
       top_right_ad_visible: topRightAdVisible,
       antigravity_dual_switch_no_restart_enabled: antigravityDualSwitchNoRestartEnabled,
+      antigravity_powertools_auto_sync: antigravityPowertoolsAutoSync,
       ...agFamilySettings,
       auto_switch_enabled: autoSwitchEnabled,
       auto_switch_weekly_reset_first: autoSwitchWeeklyResetFirst,
@@ -1625,6 +1630,7 @@ export function useSettingsPageController() {
     codexHideRelayQuota,
     topRightAdVisible,
     antigravityDualSwitchNoRestartEnabled,
+    antigravityPowertoolsAutoSync,
     autoSwitchEnabled,
     autoSwitchWeeklyResetFirst,
     autoSwitchThreshold,
@@ -2002,6 +2008,7 @@ export function useSettingsPageController() {
       setAntigravityDualSwitchNoRestartEnabled(
         config.antigravity_dual_switch_no_restart_enabled ?? false
       );
+      setAntigravityPowertoolsAutoSync(config.antigravity_powertools_auto_sync ?? false);
       setAgFamilySettings({
         auto_switch_claude_enabled: config.auto_switch_claude_enabled ?? true,
         auto_switch_claude_threshold: config.auto_switch_claude_threshold ?? null,
@@ -3107,7 +3114,7 @@ export function useSettingsPageController() {
         </div>
       </div>
       {enabled && (
-        <div className="settings-row" style={{ animation: 'fadeUp 0.3s ease both' }}>
+        <div className="settings-row anim-fade-up">
           <div className="row-label">
             <div className="row-title">{t('quickSettings.quotaAlert.threshold', '预警阈值')}</div>
             <div className="row-desc">
@@ -3190,6 +3197,8 @@ export function useSettingsPageController() {
   const renderTraeVariantSettingsGroup = ({
     target,
     order,
+    active = true,
+    keepMounted = false,
     titleKey,
     titleDefault,
     appPathTitleKey,
@@ -3209,6 +3218,8 @@ export function useSettingsPageController() {
   }: {
     target: TraeAppPathTarget;
     order: number;
+    active?: boolean;
+    keepMounted?: boolean;
     titleKey: string;
     titleDefault: string;
     appPathTitleKey: string;
@@ -3229,7 +3240,7 @@ export function useSettingsPageController() {
     const displayName = getTraeAppDisplayName(target);
 
     return (
-      <PlatformSettingsSection platformId={target} order={order}>
+      <PlatformSettingsSection platformId={target} order={order} active={active} keepMounted={keepMounted}>
         <div className="group-title">{t(titleKey, titleDefault)}</div>
         <div className="settings-group">
           {renderPlatformAutoRefreshRow({
@@ -3446,6 +3457,7 @@ export function useSettingsPageController() {
     antigravityAppPath,
     antigravityLegacyAppPath,
     antigravityDualSwitchNoRestartEnabled,
+    antigravityPowertoolsAutoSync,
     antigravityLaunchOnSwitch,
     antigravityDesktopSettings,
     antigravityScopeAccounts,
@@ -3684,6 +3696,7 @@ export function useSettingsPageController() {
     setAntigravityAppPath,
     setAntigravityLegacyAppPath,
     setAntigravityDualSwitchNoRestartEnabled,
+    setAntigravityPowertoolsAutoSync,
     setAntigravityLaunchOnSwitch,
     setAntigravityDesktopSettings,
     setAppAutoLaunchEnabled,

@@ -121,7 +121,13 @@
     "cliMissing": "agy was not found. Install the official Antigravity CLI and try again.",
     "terminalFailed": "Could not prepare the terminal. {{error}}",
     "switchedTerminalFailed": "Account switched, but the terminal could not open. {{error}}",
-    "quickSwitchSetting": "Applies to Antigravity IDE quick switching. The account dialog lets you choose each time."
+    "quickSwitchSetting": "Applies to Antigravity IDE quick switching. The account dialog lets you choose each time.",
+    "syncT3Code": "Also replace Antigravity account in T3 Code",
+    "syncT3CodeHint": "Updates T3 Code’s local Antigravity provider credentials to match this account (supports Unified / Team tokens).",
+    "t3CodeSyncFailed": "Account switched, but syncing to T3 Code failed. {{error}}",
+    "t3CodeSyncedLive": "T3 Code synced (applied live)",
+    "t3CodeSyncedSaved": "T3 Code synced (applies on next launch or reload)",
+    "t3CodeNotFound": "T3 Code installation or data directory was not found."
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +216,11 @@
       "historyMissing": "Test record not found.",
       "invalidId": "Invalid record identifier.",
       "providerUnavailable": "The provider or saved API key is unavailable.",
-      "providerChanged": "The provider endpoint or protocol has changed. Start a new test."
+      "providerChanged": "The provider endpoint or protocol has changed. Start a new test.",
+      "fingerprintDataUnavailable": "Reference detector data could not be loaded. Check your network and try refreshing.",
+      "fingerprintImageRequired": "Image mode requires prepared challenge images before starting.",
+      "fingerprintImageFailed": "Failed to render challenge prompt images.",
+      "fingerprintProbeUnavailable": "Tokenizer probe is unavailable for this target."
     },
     "title": "Account tests",
     "description": "Compare accounts on the same prompt in parallel. One question cannot establish account degradation.",
@@ -283,7 +293,93 @@
     "providerModelMismatch": "Model mismatch: requested {{requested}}, received {{responded}}.",
     "providerSearch": "Search providers or key names",
     "providerEmpty": "No matching providers",
-    "providerClear": "Clear selection"
+    "providerClear": "Clear selection",
+    "fingerprint": {
+      "modeSwitchAria": "Test mode",
+      "modeBenchmark": "Capability benchmark",
+      "modeFingerprint": "Model fingerprint",
+      "resultsTitle": "Model fingerprint results",
+      "description": "Identify the underlying model via Dubias random-number output preferences across 3 independent challenges. Supports official OAuth accounts and API providers in the same batch.",
+      "disclaimer": "Probabilities are closed-set relative estimates within the Dubias reference bank and are for cross-verification only.",
+      "bankTitle": "Dubias reference bank",
+      "bankReady": "{{models}} models · built {{date}}",
+      "bankWillDownload": "Not downloaded yet (~7.5 MB will download automatically on first run)",
+      "bankRefresh": "Check updates",
+      "bankDownloadNow": "Download now",
+      "bankModels": "{{count}} reference models",
+      "bankBuiltAt": "Built",
+      "sourceAccounts": "Official accounts",
+      "sourceProviders": "API providers",
+      "mixedBatchHint": "You can select both tabs to compare in one batch.",
+      "accountModel": "Account model",
+      "advancedOptions": "Advanced options",
+      "imageModeLabel": "Image challenge mode",
+      "imageModeHelp": "Render prompts as randomized grayscale PNGs to reduce proxy keyword filtering. Requires vision-capable models.",
+      "imageModeBadge": "Image mode",
+      "tokenizerOptionLabel": "Differential tokenizer probe",
+      "tokenizerOptionHelp": "Send 12–22 extra short probes to identify the tokenizer and detect input baseline drift.",
+      "tokenizerLabel": "Tokenizer",
+      "tokenizerProbing": "Probing {{done}}/{{total}}",
+      "tokenizerClass": "Tokenizer class",
+      "rawTokenizerReport": "Raw tokenizer report",
+      "requestSummary": "{{targets}} target(s) · {{requests}} primary requests",
+      "probeExtraSummary": "+ up to {{max}} tokenizer probes",
+      "preparingImages": "Rendering challenge images…",
+      "startAction": "Start fingerprint test",
+      "requested": "Requested",
+      "returned": "Returned",
+      "challengeIndex": "Round {{index}}",
+      "prediction": "Predicted model",
+      "probUnavailable": "Uncalibrated",
+      "sequencePassed": "Sequence valid",
+      "baselineDriftHint": "Input token count changed between identical baseline probes ({{start}} → {{end}}). Dynamic injected text, routing changes, or usage discrepancies may be present.",
+      "baselineRange": "Baseline tokens: {{start}} → {{end}}",
+      "stopProbe": "Stop probe",
+      "inspectDetails": "Details",
+      "detailOverview": "Candidates",
+      "detailSamples": "Samples",
+      "detailTokenizer": "Tokenizer",
+      "transport": "Transport",
+      "family": "Family",
+      "probability": "Confidence",
+      "score": "Score",
+      "phase": {
+        "preparing": "Preparing reference data…",
+        "sampling": "Sampling 3 challenges…",
+        "scoring": "Scoring fingerprint…",
+        "probing": "Running tokenizer probe…",
+        "finished": "Finished"
+      },
+      "verdict": {
+        "match": "Matches requested model",
+        "same_family": "Same family, different variant",
+        "mismatch": "Differs from claimed model",
+        "low_confidence": "Low confidence",
+        "unlisted": "Claimed model not in bank",
+        "not_model": "Abnormal number sequence — ranking withheld",
+        "unscorable": "Insufficient valid numbers to score"
+      },
+      "warning": {
+        "response_model_changed": "Returned model changed mid-test",
+        "low_confidence": "Confidence below 75%",
+        "sequence_rejected": "Sequence anomaly detected",
+        "baseline_drift": "Input baseline drift",
+        "partial_samples": "Partial sample count",
+        "calibration_unavailable": "Calibration unavailable",
+        "claimed_model_unlisted": "Claimed model unlisted"
+      },
+      "tokenizerStatus": {
+        "pending": "Pending",
+        "running": "Probing",
+        "completed": "Completed",
+        "stopped": "Stopped early",
+        "unavailable": "Usage unavailable",
+        "failed": "Probe failed"
+      },
+      "effortDefault": "Default (omit)",
+      "effortNone": "None",
+      "effortMinimal": "Minimal"
+    }
   },
   "proxyManagement": {
     "subtitle": "Manage shared proxies, the default route, and account bindings.",
@@ -2235,6 +2331,8 @@
     },
     "tabs": {
       "general": "General",
+      "appearance": "Appearance",
+      "platforms": "Platforms",
       "network": "Network",
       "about": "About",
       "data": "Data"
@@ -2405,6 +2503,7 @@
       }
     },
     "network": {
+      "externalTitle": "External network",
       "apiTitle": "Antigravity Cockpit API",
       "wsService": "WebSocket Service",
       "wsServiceDesc": "Allow external programs (e.g., VS Code extension) to connect",
@@ -2712,7 +2811,9 @@
           "verifyFailed": "The downloaded agy binary could not start on this system. Existing files were kept intact.",
           "generic": "Failed to install agy: {{error}}"
         }
-      }
+      },
+      "unsupported": "Quota display is not supported for this Team / Enterprise account",
+      "unsupportedShort": "Quota N/A"
     },
     "recycleBinDescription": "Deleted accounts are kept locally and can be restored or exported. Restoring an account does not automatically switch accounts or launch the client.",
     "autoSwitch": {
@@ -2734,7 +2835,9 @@
     "confirmDelete": "Are you sure you want to delete account {{email}}?",
     "badge": {
       "gcpTos": "GCP ToS",
-      "gcpTosTitle": "GCP ToS account"
+      "gcpTosTitle": "GCP ToS account",
+      "unifiedAuth": "Unified",
+      "unifiedAuthTitle": "Signed in via agy unified OAuth (Team / Enterprise compatible)"
     },
     "columns": {
       "email": "Email",
@@ -3469,6 +3572,16 @@
     "other_group": "Other Models"
   },
   "codex": {
+    "skydive": {
+      "enabled": "Enabled",
+      "disabled": "Unavailable",
+      "unknown": "Status unknown",
+      "promoLimit": "60 min/week · remaining unknown",
+      "trialRemaining": "≈{{minutes}} / 60 min left",
+      "resetAt": "Reset {{date}}",
+      "shared": "Shared with Codex and ChatGPT Work",
+      "limitUnknown": "Limit unknown"
+    },
     "acpLaunch": {
       "effortManagedByModel": "Set by the model",
       "instanceUnavailable": "This instance is no longer available. Reopen the preview to pick another.",
@@ -10720,7 +10833,11 @@
       "7d": "Last 7 Days",
       "30d": "Last 30 Days",
       "month": "This Month",
-      "all": "All Time"
+      "all": "All Time",
+      "custom": "Custom Range",
+      "customInterval": "Date Range",
+      "customFrom": "From Date",
+      "customTo": "To Date"
     },
     "granularity": {
       "label": "Granularity",
@@ -10740,7 +10857,9 @@
       "workspaceLabel": "Workspace",
       "allModels": "All Models",
       "allWorkspaces": "All Workspaces",
-      "searchPlaceholder": "Search title, session ID, workspace, model…"
+      "searchPlaceholder": "Search title, session ID, workspace, model…",
+      "accountLabel": "Account",
+      "allAccounts": "All Accounts"
     },
     "dataDir": {
       "label": "Data Dir:",
@@ -10925,6 +11044,45 @@
         "weeklyRemaining": "Weekly Remaining",
         "resetAt": "Weekly Reset",
         "windowDrop": "Window Drop"
+      },
+      "smart": {
+        "subtitle": "Auto-estimates Pro / Ultra 100% weekly API-equivalent value and Gemini 4 Neon tokens from recent quota drops and local sessions — no manual cycle selection required.",
+        "tierCardTitle": "{{tier}} Weekly Quota Equivalent",
+        "accountCountShort": "{{count}} accts",
+        "carpoolBadge": "Shared Pool",
+        "carpoolTag": "Family / Shared Pool",
+        "carpoolShort": "Shared",
+        "carpoolTooltip": "Shared/family pool detected (~{{pct}}% of quota drops occurred with zero local activity). Capacity is auto-calibrated from solo high-spend hours.",
+        "weeklyApiValue": "100% Weekly Equiv. API Value",
+        "h5PoolInline": "5h pool {{usd}} · 5h/wk {{ratio}}×",
+        "pendingSample": "Collecting quota samples…",
+        "neonWeeklyTokens": "Gemini 4 Neon Equiv. Tokens (100% Weekly)",
+        "neonH5Inline": "5h {{h5}} · {{rate}}/1M",
+        "neonRateOnly": "Blended {{rate}}/1M",
+        "cacheBasis": "Cache hit {{pct}}% · Auto-calibrated over {{days}}d",
+        "remainingNeon": "Est. Remaining: {{tokens}} Neon",
+        "carpoolSectionTitle": "Ultra Shared Pool · This Device Usage",
+        "carpoolSectionHint": "Separates this machine's attributed consumption from family / shared-pool total usage",
+        "viewAccountUsage": "View Usage",
+        "localWeeklyUsed": "This Device (Weekly)",
+        "localH5Used": "This Device (5h Window)",
+        "poolTotalUsed": "Pool used {{pct}}",
+        "weeklyResetLabel": "Weekly reset: {{time}}",
+        "h5ResetLabel": "5h reset: {{time}}",
+        "local7dSummary": "This device 7d: {{usd}} ({{tokens}})",
+        "modelTableTitle": "{{tier}} Equivalent Model Token Capacity",
+        "showNeonOnly": "Focus Neon",
+        "showAllModels": "All Models",
+        "accountsTitle": "Per-Account Quota & This-Device Usage",
+        "accountsHint": "{{total}} accounts · Click an account to view its Session Usage",
+        "colLocalQuota": "This Device (Wk / 5h)",
+        "colLocal7d": "This Device (7d)",
+        "colLocalWindow": "This Device (Range)",
+        "range14d": "Last 14 Days",
+        "customStart": "Start Time",
+        "customEnd": "End Time",
+        "local7dTitle": "{{turns}} turns · {{tokens}}",
+        "inspectBtn": "Usage"
       }
     },
     "forecast": {
@@ -10983,6 +11141,14 @@
         "interrupted": "Sync to {{host}} was interrupted. Check its SSH window.",
         "cancelled": "Sync to {{host}} was cancelled."
       }
+    },
+    "powertoolsSync": {
+      "title": "Auto two-way sync with agy-powertools",
+      "description": "Automatically sync eligible Antigravity accounts and the active sign-in between Cockpit Tools and agy-powertools on desktop switches and background checks.",
+      "syncNow": "Sync now",
+      "pendingSwitch": "Skipped sync because Powertools has a switch in progress.",
+      "syncedSummary": "Sync finished: {{imported}} imported/updated in Cockpit, {{exported}} synced to Powertools.",
+      "syncFailed": "Sync failed: {{error}}"
     },
     "proxy": {
       "followHint": "Use the global proxy from Settings; falls back to the default network when disabled.",

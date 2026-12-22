@@ -121,7 +121,13 @@
     "cliMissing": "找不到 agy，請安裝官方 Antigravity CLI 後再試。",
     "terminalFailed": "無法準備終端機。{{error}}",
     "switchedTerminalFailed": "帳號已切換，但終端機未開啟。{{error}}",
-    "quickSwitchSetting": "適用於 Antigravity IDE 快速切換帳號。在帳號對話框中，每次都可選擇是否啟動。"
+    "quickSwitchSetting": "適用於 Antigravity IDE 快速切換帳號。在帳號對話框中，每次都可選擇是否啟動。",
+    "syncT3Code": "同時替換 T3 Code 中的 Antigravity 帳號",
+    "syncT3CodeHint": "同步更新本機 T3 Code 的 Antigravity 提供方憑證（相容 Team / 統一授權）。",
+    "t3CodeSyncFailed": "用戶端帳號已切換，但同步 T3 Code 失敗。{{error}}",
+    "t3CodeSyncedLive": "已同步 T3 Code（即時生效）",
+    "t3CodeSyncedSaved": "已同步 T3 Code（下次啟動或重載生效）",
+    "t3CodeNotFound": "未偵測到 T3 Code 安裝或本機資料目錄。"
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +216,11 @@
       "historyMissing": "找不到測試紀錄",
       "invalidId": "紀錄識別碼無效",
       "providerUnavailable": "供應商或已儲存的 API Key 無法使用。",
-      "providerChanged": "供應商位址或協定已變更，請建立新測試。"
+      "providerChanged": "供應商位址或協定已變更，請建立新測試。",
+      "fingerprintDataUnavailable": "無法載入指紋參考庫，請檢查網路後點擊更新重試。",
+      "fingerprintImageRequired": "開啟圖片挑戰模式前需先完成題目圖片渲染。",
+      "fingerprintImageFailed": "挑戰圖片渲染失敗。",
+      "fingerprintProbeUnavailable": "此目標目前不支援分詞器探測。"
     },
     "title": "帳號測智",
     "description": "同題並行比較帳號表現，單題結果不能判定帳號降智。",
@@ -283,7 +293,93 @@
     "providerModelMismatch": "模型不一致：請求 {{requested}}，回傳 {{responded}}。",
     "providerSearch": "搜尋供應商或 Key 名稱",
     "providerEmpty": "沒有符合的供應商",
-    "providerClear": "清除選取"
+    "providerClear": "清除選取",
+    "fingerprint": {
+      "modeSwitchAria": "測試模式",
+      "modeBenchmark": "能力測智",
+      "modeFingerprint": "模型指紋",
+      "resultsTitle": "模型指紋檢測結果",
+      "description": "透過 Dubias 三輪隨機數字輸出偏好辨識底層模型。支援在同一批次中混合比對官方 OAuth 帳號與第三方 API 供應商。",
+      "disclaimer": "信心度為 Dubias 參考庫內的閉集相對機率，僅供交叉驗證，無法單獨證明模型真實身分。",
+      "bankTitle": "Dubias 參考庫",
+      "bankReady": "{{models}} 個參考模型 · 更新於 {{date}}",
+      "bankWillDownload": "尚未下載（首次檢測將自動下載約 7.5 MB 壓縮參考庫）",
+      "bankRefresh": "檢查更新",
+      "bankDownloadNow": "立即下載",
+      "bankModels": "{{count}} 個參考模型",
+      "bankBuiltAt": "建置時間",
+      "sourceAccounts": "官方帳號",
+      "sourceProviders": "API 供應商",
+      "mixedBatchHint": "兩個分頁可同時勾選，在同一批次內並排比對。",
+      "accountModel": "官方帳號模型",
+      "advancedOptions": "進階選項",
+      "imageModeLabel": "圖片挑戰模式",
+      "imageModeHelp": "將提示詞渲染為隨機樣式灰階 PNG，降低中轉站文字關鍵字攔截風險。需要支援視覺輸入的模型。",
+      "imageModeBadge": "圖片模式",
+      "tokenizerOptionLabel": "差分分詞器探測",
+      "tokenizerOptionHelp": "額外發送約 12–22 次短請求，辨識底層分詞器並偵測輸入基線是否漂移。",
+      "tokenizerLabel": "分詞器",
+      "tokenizerProbing": "探測中 {{done}}/{{total}}",
+      "tokenizerClass": "分詞器類別",
+      "rawTokenizerReport": "原始分詞器報告",
+      "requestSummary": "{{targets}} 個目標 · {{requests}} 次主檢請求",
+      "probeExtraSummary": "另最多 {{max}} 次分詞器探針",
+      "preparingImages": "正在渲染挑戰圖片…",
+      "startAction": "開始指紋檢測",
+      "requested": "請求模型",
+      "returned": "回傳模型",
+      "challengeIndex": "挑戰 {{index}}",
+      "prediction": "指紋預測",
+      "probUnavailable": "未校準",
+      "sequencePassed": "序列檢查通過",
+      "baselineDriftHint": "相同基線請求的輸入 Token 數發生變化（{{start}} → {{end}}）。通路可能存在動態附加內容、路由切換或用量統計差異，結果請謹慎參考。",
+      "baselineRange": "首尾基線 Token：{{start}} → {{end}}",
+      "stopProbe": "停止副檢",
+      "inspectDetails": "檢視詳情",
+      "detailOverview": "候選排名",
+      "detailSamples": "三次採集",
+      "detailTokenizer": "分詞器報告",
+      "transport": "傳輸通道",
+      "family": "模型家族",
+      "probability": "信心度",
+      "score": "分數",
+      "phase": {
+        "preparing": "正在準備參考庫…",
+        "sampling": "正在並行採集 3 輪挑戰…",
+        "scoring": "正在計算指紋排名…",
+        "probing": "正在執行分詞器探測…",
+        "finished": "已完成"
+      },
+      "verdict": {
+        "match": "與請求型號一致",
+        "same_family": "同家族，型號存在差異",
+        "mismatch": "指紋與聲稱型號差異較大",
+        "low_confidence": "信心度較低",
+        "unlisted": "參考庫未收錄此型號",
+        "not_model": "數字序列異常，已扣留排名",
+        "unscorable": "有效數字不足，無法評分"
+      },
+      "warning": {
+        "response_model_changed": "檢測期間回傳型號發生變化",
+        "low_confidence": "信心度低於 75%",
+        "sequence_rejected": "數字序列異常",
+        "baseline_drift": "輸入基線漂移",
+        "partial_samples": "部分樣本有效",
+        "calibration_unavailable": "信心度校準不可用",
+        "claimed_model_unlisted": "聲稱型號未收錄"
+      },
+      "tokenizerStatus": {
+        "pending": "等待探測",
+        "running": "探測中",
+        "completed": "已完成",
+        "stopped": "已提前停止",
+        "unavailable": "通路未提供輸入用量",
+        "failed": "探測失敗"
+      },
+      "effortDefault": "預設（不傳送）",
+      "effortNone": "關閉",
+      "effortMinimal": "極低"
+    }
   },
   "proxyManagement": {
     "subtitle": "管理共用的代理資源、預設出口和帳號綁定。",
@@ -1596,6 +1692,8 @@
     "subtitle": "個性化您的 Cockpit Tools 體驗。",
     "tabs": {
       "general": "通用",
+      "appearance": "外觀",
+      "platforms": "平台設定",
       "network": "網路服務",
       "about": "關於",
       "data": "數據管理"
@@ -1988,6 +2086,7 @@
       "orcaAppPathDesc": "留空則使用預設安裝路徑"
     },
     "network": {
+      "externalTitle": "外部網路",
       "apiTitle": "反重力駕駛艙 API",
       "wsService": "WebSocket 服務",
       "wsServiceDesc": "允許外部程式 (如 VS Code 擴充功能) 連接控制",
@@ -2460,7 +2559,9 @@
           "verifyFailed": "下載的 agy 無法在目前系統正常啟動驗證，已取消替換。",
           "generic": "安裝 agy 失敗：{{error}}"
         }
-      }
+      },
+      "unsupported": "目前 Team / 企業帳號暫不支援額度顯示",
+      "unsupportedShort": "暫不支援額度"
     },
     "recycleBinDescription": "刪除的帳號保留在本機，可還原或匯出。還原帳號時不會自動切換帳號或啟動用戶端。",
     "autoSwitch": {
@@ -2482,7 +2583,9 @@
     "confirmDelete": "確定要刪除帳號 {{email}} 嗎？",
     "badge": {
       "gcpTos": "GCP ToS 帳號",
-      "gcpTosTitle": "GCP ToS 帳號"
+      "gcpTosTitle": "GCP ToS 帳號",
+      "unifiedAuth": "統一授權",
+      "unifiedAuthTitle": "透過 agy 統一 OAuth 登入（相容 Team / 企業帳號）"
     },
     "columns": {
       "email": "電子郵件",
@@ -3217,6 +3320,16 @@
     "other_group": "其他模型"
   },
   "codex": {
+    "skydive": {
+      "enabled": "可用",
+      "disabled": "無法使用",
+      "unknown": "狀態未知",
+      "promoLimit": "每週 60 分鐘 · 剩餘未知",
+      "trialRemaining": "剩餘約 {{minutes}} / 60 分鐘",
+      "resetAt": "重設時間 {{date}}",
+      "shared": "與 Codex 和 ChatGPT Work 共用額度",
+      "limitUnknown": "額度未知"
+    },
     "acpLaunch": {
       "effortManagedByModel": "由模型決定",
       "instanceUnavailable": "該執行個體已無法使用，請重新開啟預覽以選擇執行個體。",
@@ -10414,7 +10527,11 @@
       "7d": "近 7 天",
       "30d": "近 30 天",
       "month": "本月",
-      "all": "全部"
+      "all": "全部",
+      "custom": "自訂區間",
+      "customInterval": "起迄日期",
+      "customFrom": "開始日期",
+      "customTo": "結束日期"
     },
     "granularity": {
       "label": "時間粒度",
@@ -10434,7 +10551,9 @@
       "workspaceLabel": "工作區",
       "allModels": "全部模型",
       "allWorkspaces": "全部工作區",
-      "searchPlaceholder": "搜尋標題、工作階段 ID、工作區、模型…"
+      "searchPlaceholder": "搜尋標題、工作階段 ID、工作區、模型…",
+      "accountLabel": "帳號",
+      "allAccounts": "全部帳號"
     },
     "dataDir": {
       "label": "資料目錄：",
@@ -10619,6 +10738,45 @@
         "weeklyRemaining": "週剩餘",
         "resetAt": "週重設時間",
         "windowDrop": "視窗內扣減"
+      },
+      "smart": {
+        "subtitle": "自動結合近期配額扣減與本機消耗，直接推算 Pro / Ultra 單號 100% 週額度等價 API 價格與 Gemini 4 Neon 等效 Token，無須手動切換週期。",
+        "tierCardTitle": "{{tier}} 週額度等效估算",
+        "accountCountShort": "{{count}} 個帳號",
+        "carpoolBadge": "共享 / 家庭組",
+        "carpoolTag": "家庭組 / 共享池",
+        "carpoolShort": "共享",
+        "carpoolTooltip": "偵測到共享池特徵（約 {{pct}}% 的配額扣減發生於本機零呼叫時段），系統已依高負載獨佔時段自動反推 100% 真實容量。",
+        "weeklyApiValue": "100% 週額度等價 API 價格",
+        "h5PoolInline": "5h 池 {{usd}} · 5h/週 {{ratio}}×",
+        "pendingSample": "正在累積配額扣減樣本…",
+        "neonWeeklyTokens": "Gemini 4 Neon 等效 Token（100% 週）",
+        "neonH5Inline": "5h {{h5}} · 加權 {{rate}}/1M",
+        "neonRateOnly": "加權單價 {{rate}}/1M",
+        "cacheBasis": "實測快取命中 {{pct}}% · 依近 {{days}} 天自動校準",
+        "remainingNeon": "目前方案預估剩餘：{{tokens}} Neon",
+        "carpoolSectionTitle": "Ultra 共享池 · 本機已用額度",
+        "carpoolSectionHint": "依本機實際歸屬消費拆分，清楚區分本機用量與共享池總消耗",
+        "viewAccountUsage": "查看此號用量",
+        "localWeeklyUsed": "本機已用（本週額度）",
+        "localH5Used": "本機已用（目前 5h 額度）",
+        "poolTotalUsed": "共享池共耗 {{pct}}",
+        "weeklyResetLabel": "週重設：{{time}}",
+        "h5ResetLabel": "5h 重設：{{time}}",
+        "local7dSummary": "本機近 7 天：{{usd}}（{{tokens}}）",
+        "modelTableTitle": "{{tier}} 各模型等效 Token 容量",
+        "showNeonOnly": "僅看 Neon",
+        "showAllModels": "展開全部模型",
+        "accountsTitle": "各帳號配額與本機消耗明細",
+        "accountsHint": "共 {{total}} 個帳號 · 點擊右側按鈕可篩選該帳號工作階段用量",
+        "colLocalQuota": "本機本週期已用（週 / 5h）",
+        "colLocal7d": "本機近 7 天",
+        "colLocalWindow": "本機所選區間",
+        "range14d": "近 14 天",
+        "customStart": "開始時間",
+        "customEnd": "結束時間",
+        "local7dTitle": "{{turns}} 輪 · {{tokens}}",
+        "inspectBtn": "看用量"
       }
     },
     "forecast": {
@@ -10983,6 +11141,14 @@
         "interrupted": "{{host}} 的同步已中斷，請檢查對應的 SSH 視窗。",
         "cancelled": "{{host}} 的同步已取消。"
       }
+    },
+    "powertoolsSync": {
+      "title": "與 agy-powertools 自動雙向同步帳號",
+      "description": "啟用後在 Antigravity 桌面切號及背景輪詢時雙向同步 Cockpit Tools 與 agy-powertools 的可用帳號及目前登入狀態。",
+      "syncNow": "立即同步",
+      "pendingSwitch": "Powertools 正在切換帳號，已略過本次同步。",
+      "syncedSummary": "同步完成：匯入/更新 {{imported}} 個到 Cockpit，同步 {{exported}} 個到 Powertools。",
+      "syncFailed": "同步失敗：{{error}}"
     },
     "proxy": {
       "followHint": "使用設定中的全域代理；未啟用時使用預設網路。",

@@ -121,7 +121,13 @@
     "cliMissing": "agy bulunamadı. Resmî Antigravity CLI’ı kurup yeniden deneyin.",
     "terminalFailed": "Terminal hazırlanamadı. {{error}}",
     "switchedTerminalFailed": "Hesap değiştirildi ancak terminal açılamadı. {{error}}",
-    "quickSwitchSetting": "Antigravity IDE hızlı geçişi için geçerlidir. Hesap penceresinde istemciyi başlatıp başlatmamayı her seferinde seçebilirsiniz."
+    "quickSwitchSetting": "Antigravity IDE hızlı geçişi için geçerlidir. Hesap penceresinde istemciyi başlatıp başlatmamayı her seferinde seçebilirsiniz.",
+    "syncT3Code": "T3 Code içindeki Antigravity hesabını da değiştir",
+    "syncT3CodeHint": "Yerel T3 Code Antigravity sağlayıcı kimlik bilgilerini bu hesapla eşleştirir (Team / birleşik belirteçleri destekler).",
+    "t3CodeSyncFailed": "Hesap değiştirildi ancak T3 Code eşitlemesi başarısız oldu. {{error}}",
+    "t3CodeSyncedLive": "T3 Code eşitlendi (anında uygulandı)",
+    "t3CodeSyncedSaved": "T3 Code eşitlendi (sonraki başlatma veya yeniden yüklemede uygulanır)",
+    "t3CodeNotFound": "T3 Code kurulumu veya veri dizini bulunamadı."
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +216,11 @@
       "historyMissing": "Test kaydı bulunamadı.",
       "invalidId": "Geçersiz kayıt kimliği.",
       "providerUnavailable": "Sağlayıcı veya kayıtlı API anahtarı kullanılamıyor.",
-      "providerChanged": "Adres veya protokol değişti. Yeni bir test başlatın."
+      "providerChanged": "Adres veya protokol değişti. Yeni bir test başlatın.",
+      "fingerprintDataUnavailable": "Referans dedektör verileri yüklenemedi. Ağı kontrol edip yeniden deneyin.",
+      "fingerprintImageRequired": "Görsel modu başlatmadan önce görev görsellerinin oluşturulmasını gerektirir.",
+      "fingerprintImageFailed": "Görev görselleri oluşturulamadı.",
+      "fingerprintProbeUnavailable": "Bu hedef için tokenizer yoklaması kullanılamıyor."
     },
     "title": "Hesap testi",
     "description": "Hesapları aynı istemle paralel karşılaştırın. Tek soru yetenek düşüşünü kanıtlamaz.",
@@ -283,7 +293,93 @@
     "providerModelMismatch": "Model farklı: istenen {{requested}}, dönen {{responded}}.",
     "providerSearch": "Sağlayıcı veya anahtar adı ara",
     "providerEmpty": "Eşleşen sağlayıcı yok",
-    "providerClear": "Seçimi temizle"
+    "providerClear": "Seçimi temizle",
+    "fingerprint": {
+      "modeSwitchAria": "Test modu",
+      "modeBenchmark": "Yetenek testi",
+      "modeFingerprint": "Model parmak izi",
+      "resultsTitle": "Model parmak izi sonuçları",
+      "description": "3 bağımsız turda Dubias rastgele sayı tercihleriyle gerçek modeli saptar. Resmi OAuth hesapları ile API sağlayıcılarını tek toplu testte karşılaştırır.",
+      "disclaimer": "Olasılıklar Dubias referans bankası içi göreli tahminlerdir ve yalnızca çapraz doğrulama amaçlıdır.",
+      "bankTitle": "Dubias referans bankası",
+      "bankReady": "{{models}} model · derleme {{date}}",
+      "bankWillDownload": "Henüz indirilmedi (ilk çalıştırmada ~7,5 MB otomatik indirilir)",
+      "bankRefresh": "Güncelle",
+      "bankDownloadNow": "Şimdi indir",
+      "bankModels": "{{count}} referans model",
+      "bankBuiltAt": "Derleme",
+      "sourceAccounts": "Resmi hesaplar",
+      "sourceProviders": "API sağlayıcıları",
+      "mixedBatchHint": "Tek partide karşılaştırmak için her iki sekmeden de seçim yapabilirsiniz.",
+      "accountModel": "Hesap modeli",
+      "advancedOptions": "Gelişmiş seçenekler",
+      "imageModeLabel": "Görsel görev modu",
+      "imageModeHelp": "İstemleri rastgele gri tonlu PNG olarak üretip proxy metin filtrelerini azaltır. Görsel destekli model gerekir.",
+      "imageModeBadge": "Görsel modu",
+      "tokenizerOptionLabel": "Farksal tokenizer yoklaması",
+      "tokenizerOptionHelp": "Tokenizer türünü saptamak ve taban kaymasını tespit etmek için 12–22 kısa ek istek gönderir.",
+      "tokenizerLabel": "Belirteçleyici",
+      "tokenizerProbing": "Yoklanıyor {{done}}/{{total}}",
+      "tokenizerClass": "Belirteçleyici sınıfı",
+      "rawTokenizerReport": "Ham belirteçleyici raporu",
+      "requestSummary": "{{targets}} hedef · {{requests}} ana istek",
+      "probeExtraSummary": "+ en fazla {{max}} yoklama",
+      "preparingImages": "Görev görselleri üretiliyor…",
+      "startAction": "Parmak izini başlat",
+      "requested": "İstenen",
+      "returned": "Dönen",
+      "challengeIndex": "Tur {{index}}",
+      "prediction": "Tahmin edilen model",
+      "probUnavailable": "Kalibresiz",
+      "sequencePassed": "Dizi geçerli",
+      "baselineDriftHint": "Özdeş taban istekleri arasında giriş belirteç sayısı değişti ({{start}} → {{end}}). Dinamik ek içerik, yönlendirme değişimi veya sayım farkı olabilir.",
+      "baselineRange": "Taban belirteç: {{start}} → {{end}}",
+      "stopProbe": "Yoklamayı durdur",
+      "inspectDetails": "Ayrıntılar",
+      "detailOverview": "Adaylar",
+      "detailSamples": "Örnekler",
+      "detailTokenizer": "Belirteçleyici",
+      "transport": "Aktarım",
+      "family": "Aile",
+      "probability": "Güven",
+      "score": "Puan",
+      "phase": {
+        "preparing": "Referans verisi hazırlanıyor…",
+        "sampling": "3 tur örnekleniyor…",
+        "scoring": "Parmak izi puanlanıyor…",
+        "probing": "Belirteçleyici yoklanıyor…",
+        "finished": "Tamamlandı"
+      },
+      "verdict": {
+        "match": "İstenen modelle uyumlu",
+        "same_family": "Aynı aile, farklı sürüm",
+        "mismatch": "Bildirilen modelden farklı",
+        "low_confidence": "Düşük güven",
+        "unlisted": "Model bankada kayıtlı değil",
+        "not_model": "Anormal sayı dizisi — sıralama gizlendi",
+        "unscorable": "Puanlama için geçerli sayı yetersiz"
+      },
+      "warning": {
+        "response_model_changed": "Test sırasında dönen model değişti",
+        "low_confidence": "Güven %75 altında",
+        "sequence_rejected": "Dizi anomalisi saptandı",
+        "baseline_drift": "Giriş taban kayması",
+        "partial_samples": "Kısmi örnek sayısı",
+        "calibration_unavailable": "Kalibrasyon yok",
+        "claimed_model_unlisted": "Bildirilen model kayıtlı değil"
+      },
+      "tokenizerStatus": {
+        "pending": "Bekliyor",
+        "running": "Yoklanıyor",
+        "completed": "Tamamlandı",
+        "stopped": "Erken durduruldu",
+        "unavailable": "Kullanım bilgisi yok",
+        "failed": "Yoklama başarısız"
+      },
+      "effortDefault": "Varsayılan (gönderme)",
+      "effortNone": "Kapalı",
+      "effortMinimal": "En düşük"
+    }
   },
   "proxyManagement": {
     "subtitle": "Paylaşılan proxy sunucularını, varsayılan yolu ve hesap bağlantılarını yönetin.",
@@ -1596,6 +1692,8 @@
     "subtitle": "Cockpit Tools deneyiminizi özelleştirin.",
     "tabs": {
       "general": "Genel",
+      "appearance": "Görünüm",
+      "platforms": "Platformlar",
       "network": "Ağ",
       "about": "Hakkında",
       "data": "Veri Yönetimi"
@@ -1988,6 +2086,7 @@
       "orcaAppPathDesc": "Varsayılan kurulum yolunu kullanmak için boş bırakın"
     },
     "network": {
+      "externalTitle": "Harici ağ",
       "apiTitle": "Yerçekimine Karşı Kokpit API'si",
       "wsService": "WebSocket Servisi",
       "wsServiceDesc": "Harici programların (örn. VS Code eklentisi) bağlanmasına izin ver",
@@ -2460,7 +2559,9 @@
           "verifyFailed": "İndirilen agy bu sistemde başlatılamadı. Mevcut dosyalar korundu.",
           "generic": "agy kurulumu başarısız: {{error}}"
         }
-      }
+      },
+      "unsupported": "Bu Team / Enterprise hesabı için kota gösterimi desteklenmiyor",
+      "unsupportedShort": "Kota yok"
     },
     "recycleBinDescription": "Silinen hesaplar yerel olarak saklanır ve geri yüklenebilir veya dışa aktarılabilir. Geri yükleme, etkin hesabı değiştirmez veya istemciyi otomatik olarak başlatmaz.",
     "autoSwitch": {
@@ -2482,7 +2583,9 @@
     "confirmDelete": "{{email}} hesabını silmek istediğinizden emin misiniz?",
     "badge": {
       "gcpTos": "GCP ToS hesabı",
-      "gcpTosTitle": "GCP ToS hesabı"
+      "gcpTosTitle": "GCP ToS hesabı",
+      "unifiedAuth": "Birleşik",
+      "unifiedAuthTitle": "Birleşik agy OAuth ile oturum açıldı (Team / Enterprise uyumlu)"
     },
     "columns": {
       "email": "E-posta",
@@ -3217,6 +3320,16 @@
     "other_group": "Diğer modeller"
   },
   "codex": {
+    "skydive": {
+      "enabled": "Kullanılabilir",
+      "disabled": "Kullanılamıyor",
+      "unknown": "Durum bilinmiyor",
+      "promoLimit": "60 dk/hafta · kalan süre bilinmiyor",
+      "trialRemaining": "Yaklaşık {{minutes}} / 60 dk kaldı",
+      "resetAt": "Sıfırlama {{date}}",
+      "shared": "Codex ve ChatGPT Work ile ortak kota",
+      "limitUnknown": "Limit bilinmiyor"
+    },
     "acpLaunch": {
       "effortManagedByModel": "Model belirler",
       "instanceUnavailable": "Bu örnek artık kullanılamıyor. Başka bir örnek seçmek için önizlemeyi yeniden açın.",
@@ -10414,7 +10527,11 @@
       "7d": "Son 7 Gün",
       "30d": "Son 30 Gün",
       "month": "Bu Ay",
-      "all": "Tüm Zamanlar"
+      "all": "Tüm Zamanlar",
+      "custom": "Özel Aralık",
+      "customInterval": "Tarih Aralığı",
+      "customFrom": "Başlangıç Tarihi",
+      "customTo": "Bitiş Tarihi"
     },
     "granularity": {
       "label": "Ayrıntı Düzeyi",
@@ -10434,7 +10551,9 @@
       "workspaceLabel": "Çalışma Alanı",
       "allModels": "Tüm Modeller",
       "allWorkspaces": "Tüm Çalışma Alanları",
-      "searchPlaceholder": "Başlık, oturum kimliği, klasör, model ara…"
+      "searchPlaceholder": "Başlık, oturum kimliği, klasör, model ara…",
+      "accountLabel": "Hesap",
+      "allAccounts": "Tüm Hesaplar"
     },
     "dataDir": {
       "label": "Veri Klasörü:",
@@ -10619,6 +10738,45 @@
         "weeklyRemaining": "Kalan Haftalık",
         "resetAt": "Haftalık Sıfırlama",
         "windowDrop": "Aralık Düşüşü"
+      },
+      "smart": {
+        "subtitle": "Manuel döngü seçimi olmadan Pro / Ultra haftalık API karşılığını ve Gemini 4 Neon token kapasitesini otomatik hesaplar.",
+        "tierCardTitle": "{{tier}} Haftalık Kota Karşılığı",
+        "accountCountShort": "{{count}} hesap",
+        "carpoolBadge": "Paylaşımlı Havuz",
+        "carpoolTag": "Aile / Paylaşımlı",
+        "carpoolShort": "Ortak",
+        "carpoolTooltip": "Paylaşımlı havuz algılandı (düşüşlerin ~%{{pct}}'i yerel işlem yokken gerçekleşti). Kapasite yoğun yerel saatlerden kalibre edilir.",
+        "weeklyApiValue": "%100 Haftalık API Değeri",
+        "h5PoolInline": "5s havuz {{usd}} · 5s/hf {{ratio}}×",
+        "pendingSample": "Kota örnekleri toplanıyor…",
+        "neonWeeklyTokens": "Gemini 4 Neon Token (%100 Haftalık)",
+        "neonH5Inline": "5s {{h5}} · {{rate}}/1M",
+        "neonRateOnly": "Karma fiyat {{rate}}/1M",
+        "cacheBasis": "Önbellek %{{pct}} · {{days}} gün oto kalibrasyon",
+        "remainingNeon": "Tahmini Kalan: {{tokens}} Neon",
+        "carpoolSectionTitle": "Ultra Ortak Havuz · Bu Cihaz Kullanımı",
+        "carpoolSectionHint": "Bu makinenin tüketimini aile grubu toplam kullanımından ayırır",
+        "viewAccountUsage": "Kullanımı Gör",
+        "localWeeklyUsed": "Bu Cihaz (Haftalık)",
+        "localH5Used": "Bu Cihaz (5s Penceresi)",
+        "poolTotalUsed": "Toplam havuz {{pct}}",
+        "weeklyResetLabel": "Haftalık sıfırlama: {{time}}",
+        "h5ResetLabel": "5s sıfırlama: {{time}}",
+        "local7dSummary": "Bu cihaz 7g: {{usd}} ({{tokens}})",
+        "modelTableTitle": "{{tier}} Model Bazlı Token Kapasitesi",
+        "showNeonOnly": "Sadece Neon",
+        "showAllModels": "Tüm Modeller",
+        "accountsTitle": "Hesap Bazlı Kota ve Cihaz Kullanımı",
+        "accountsHint": "{{total}} hesap · Oturum kullanımını filtrelemek için hesaba tıklayın",
+        "colLocalQuota": "Bu Cihaz (Hf / 5s)",
+        "colLocal7d": "Bu Cihaz (7g)",
+        "colLocalWindow": "Bu Cihaz (Aralık)",
+        "range14d": "Son 14 Gün",
+        "customStart": "Başlangıç",
+        "customEnd": "Bitiş",
+        "local7dTitle": "{{turns}} tur · {{tokens}}",
+        "inspectBtn": "Kullanım"
       }
     },
     "forecast": {
@@ -10983,6 +11141,14 @@
         "interrupted": "{{host}} ile eşitleme kesintiye uğradı. İlgili SSH penceresini kontrol edin.",
         "cancelled": "{{host}} ile eşitleme iptal edildi."
       }
+    },
+    "powertoolsSync": {
+      "title": "agy-powertools ile otomatik çift yönlü eşitleme",
+      "description": "Masaüstü hesap geçişlerinde ve arka plan kontrollerinde uygun Antigravity hesaplarını ve etkin oturumu Cockpit Tools ile agy-powertools arasında otomatik olarak eşitler.",
+      "syncNow": "Şimdi eşitle",
+      "pendingSwitch": "Powertools devam eden bir hesap geçişine sahip olduğu için eşitleme atlandı.",
+      "syncedSummary": "Eşitleme tamamlandı: Cockpit'e {{imported}} içe aktarıldı/güncellendi, Powertools'a {{exported}} eşitlendi.",
+      "syncFailed": "Eşitleme başarısız: {{error}}"
     },
     "proxy": {
       "followHint": "Ayarlar'daki global proxy'yi kullanır; devre dışıysa varsayılan ağı kullanır.",

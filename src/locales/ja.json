@@ -121,7 +121,13 @@
     "cliMissing": "agy が見つかりません。公式の Antigravity CLI をインストールして再試行してください。",
     "terminalFailed": "ターミナルを準備できませんでした。{{error}}",
     "switchedTerminalFailed": "アカウントは切り替わりましたが、ターミナルを開けませんでした。{{error}}",
-    "quickSwitchSetting": "Antigravity IDE のクイック切り替えに適用します。アカウントのダイアログでは毎回、起動するか選べます。"
+    "quickSwitchSetting": "Antigravity IDE のクイック切り替えに適用します。アカウントのダイアログでは毎回、起動するか選べます。",
+    "syncT3Code": "T3 Code の Antigravity アカウントも同時に置き換える",
+    "syncT3CodeHint": "ローカルの T3 Code の Antigravity プロバイダー認証情報を更新します（Team / 統合認証に対応）。",
+    "t3CodeSyncFailed": "アカウントは切り替えましたが、T3 Code への同期に失敗しました。{{error}}",
+    "t3CodeSyncedLive": "T3 Code を同期しました（即時反映）",
+    "t3CodeSyncedSaved": "T3 Code を同期しました（次回起動または再読み込みで反映）",
+    "t3CodeNotFound": "T3 Code のインストールまたはデータディレクトリが見つかりません。"
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +216,11 @@
       "historyMissing": "テスト履歴が見つかりません。",
       "invalidId": "履歴 ID が無効です。",
       "providerUnavailable": "プロバイダーまたは保存済み API キーを利用できません。",
-      "providerChanged": "接続先またはプロトコルが変更されました。新しいテストを開始してください。"
+      "providerChanged": "接続先またはプロトコルが変更されました。新しいテストを開始してください。",
+      "fingerprintDataUnavailable": "参照検出器データを読み込めませんでした。ネットワークを確認して再試行してください。",
+      "fingerprintImageRequired": "画像モードでは開始前にチャレンジ画像の生成が必要です。",
+      "fingerprintImageFailed": "チャレンジ画像のレンダリングに失敗しました。",
+      "fingerprintProbeUnavailable": "この対象ではトークナイザー調査を利用できません。"
     },
     "title": "アカウント評価",
     "description": "同じ問題でアカウントを並列比較します。1 問だけでは性能低下を判断できません。",
@@ -283,7 +293,93 @@
     "providerModelMismatch": "モデル不一致：要求 {{requested}}、応答 {{responded}}。",
     "providerSearch": "プロバイダーやキー名を検索",
     "providerEmpty": "一致するプロバイダーがありません",
-    "providerClear": "選択を解除"
+    "providerClear": "選択を解除",
+    "fingerprint": {
+      "modeSwitchAria": "テストモード",
+      "modeBenchmark": "能力ベンチマーク",
+      "modeFingerprint": "モデル指紋",
+      "resultsTitle": "モデル指紋の検出結果",
+      "description": "Dubias の 3 回の乱数出力傾向から実モデルを推定します。公式 OAuth アカウントと API プロバイダーを同一バッチで比較できます。",
+      "disclaimer": "確率は Dubias 参照バンク内の閉集合相対推定値であり、クロス検証用途のみに利用してください。",
+      "bankTitle": "Dubias 参照バンク",
+      "bankReady": "{{models}} モデル · 構築 {{date}}",
+      "bankWillDownload": "未取得（初回実行時に約 7.5 MB を自動ダウンロード）",
+      "bankRefresh": "更新確認",
+      "bankDownloadNow": "今すぐ取得",
+      "bankModels": "参照モデル {{count}} 件",
+      "bankBuiltAt": "構築日時",
+      "sourceAccounts": "公式アカウント",
+      "sourceProviders": "API プロバイダー",
+      "mixedBatchHint": "両方のタブから同時選択して一括比較できます。",
+      "accountModel": "アカウント用モデル",
+      "advancedOptions": "詳細オプション",
+      "imageModeLabel": "画像チャレンジモード",
+      "imageModeHelp": "プロンプトをランダム書式のグレースケール PNG に変換し、中継サーバーのキーワード検知を回避しやすくします。視覚入力対応モデルが必要です。",
+      "imageModeBadge": "画像モード",
+      "tokenizerOptionLabel": "差分トークナイザー調査",
+      "tokenizerOptionHelp": "12〜22 回の短い追加リクエストでトークナイザーを特定し、入力ベースラインの変動を検知します。",
+      "tokenizerLabel": "トークナイザー",
+      "tokenizerProbing": "調査中 {{done}}/{{total}}",
+      "tokenizerClass": "トークナイザー分類",
+      "rawTokenizerReport": "生のトークナイザー詳細",
+      "requestSummary": "{{targets}} 件の対象 · 主検査 {{requests}} 回",
+      "probeExtraSummary": "追加プローブ最大 {{max}} 回",
+      "preparingImages": "チャレンジ画像を生成中…",
+      "startAction": "指紋検出を開始",
+      "requested": "要求モデル",
+      "returned": "応答モデル",
+      "challengeIndex": "ラウンド {{index}}",
+      "prediction": "推定モデル",
+      "probUnavailable": "未較正",
+      "sequencePassed": "数列検証合格",
+      "baselineDriftHint": "同一ベースライン要求の入力トークン数が変動しました（{{start}} → {{end}}）。動的な追記、ルーティング変更、または計測差の可能性があります。",
+      "baselineRange": "ベースライン入力: {{start}} → {{end}}",
+      "stopProbe": "副検査を停止",
+      "inspectDetails": "詳細を見る",
+      "detailOverview": "候補一覧",
+      "detailSamples": "3 回の取得",
+      "detailTokenizer": "トークナイザー詳細",
+      "transport": "通信経路",
+      "family": "モデル系統",
+      "probability": "信頼度",
+      "score": "スコア",
+      "phase": {
+        "preparing": "参照データを準備中…",
+        "sampling": "3 回のチャレンジを取得中…",
+        "scoring": "指紋スコアを計算中…",
+        "probing": "トークナイザー調査を実行中…",
+        "finished": "完了"
+      },
+      "verdict": {
+        "match": "要求モデルと一致",
+        "same_family": "同系統・別バリエーション",
+        "mismatch": "申告モデルと大きく乖離",
+        "low_confidence": "信頼度が低い",
+        "unlisted": "参照バンク未収録モデル",
+        "not_model": "異常な数列のため順位を保留",
+        "unscorable": "有効数値が不足し採点不可"
+      },
+      "warning": {
+        "response_model_changed": "検出中に応答モデルが変化",
+        "low_confidence": "信頼度 75% 未満",
+        "sequence_rejected": "数列異常を検出",
+        "baseline_drift": "入力ベースライン変動",
+        "partial_samples": "一部サンプルのみ有効",
+        "calibration_unavailable": "確率較正を利用不可",
+        "claimed_model_unlisted": "申告モデル未収録"
+      },
+      "tokenizerStatus": {
+        "pending": "待機中",
+        "running": "調査中",
+        "completed": "完了",
+        "stopped": "途中で停止",
+        "unavailable": "入力トークン情報なし",
+        "failed": "調査失敗"
+      },
+      "effortDefault": "デフォルト（未指定）",
+      "effortNone": "なし",
+      "effortMinimal": "最小"
+    }
   },
   "proxyManagement": {
     "subtitle": "共有プロキシ、既定の経路、アカウントの割り当てを管理します。",
@@ -1596,6 +1692,8 @@
     "subtitle": "Cockpit Tools の利用体験をカスタマイズします。",
     "tabs": {
       "general": "全般",
+      "appearance": "外観",
+      "platforms": "プラットフォーム",
       "network": "ネットワーク設定",
       "about": "本アプリについて",
       "data": "データ管理"
@@ -1988,6 +2086,7 @@
       "orcaAppPathDesc": "空欄の場合は既定のインストール先を使用します"
     },
     "network": {
+      "externalTitle": "外部ネットワーク",
       "apiTitle": "反重力コックピット API",
       "wsService": "WebSocket サービス",
       "wsServiceDesc": "外部プログラム（VS Code 拡張機能など）からの接続を許可する",
@@ -2460,7 +2559,9 @@
           "verifyFailed": "取得した agy の起動検証に失敗したため、既存ファイルを維持しました。",
           "generic": "agy の導入に失敗しました: {{error}}"
         }
-      }
+      },
+      "unsupported": "この Team / Enterprise アカウントではクオータ表示に対応していません",
+      "unsupportedShort": "クオータ非対応"
     },
     "recycleBinDescription": "削除したアカウントはローカルに保存され、復元やエクスポートができます。復元しても、アカウントの切り替えやクライアントの起動は自動で行われません。",
     "autoSwitch": {
@@ -2482,7 +2583,9 @@
     "confirmDelete": "アカウント {{email}} を削除してもよろしいですか？",
     "badge": {
       "gcpTos": "GCP ToS アカウント",
-      "gcpTosTitle": "GCP ToS アカウント"
+      "gcpTosTitle": "GCP ToS アカウント",
+      "unifiedAuth": "統合認証",
+      "unifiedAuthTitle": "agy 統合 OAuth でサインイン済み（Team / Enterprise 対応）"
     },
     "columns": {
       "email": "メールアドレス",
@@ -3217,6 +3320,16 @@
     "other_group": "その他のモデル"
   },
   "codex": {
+    "skydive": {
+      "enabled": "利用可能",
+      "disabled": "利用不可",
+      "unknown": "状態不明",
+      "promoLimit": "週60分 · 残り時間不明",
+      "trialRemaining": "残り約 {{minutes}} / 60 分",
+      "resetAt": "リセット {{date}}",
+      "shared": "Codex と ChatGPT Work と共通の使用枠",
+      "limitUnknown": "上限不明"
+    },
     "acpLaunch": {
       "effortManagedByModel": "モデルが指定",
       "instanceUnavailable": "このインスタンスは利用できなくなりました。プレビューを開き直し、別のインスタンスを選んでください。",
@@ -10414,7 +10527,11 @@
       "7d": "過去 7 日間",
       "30d": "過去 30 日間",
       "month": "今月",
-      "all": "全期間"
+      "all": "全期間",
+      "custom": "カスタム期間",
+      "customInterval": "期間指定",
+      "customFrom": "開始日",
+      "customTo": "終了日"
     },
     "granularity": {
       "label": "集計単位",
@@ -10434,7 +10551,9 @@
       "workspaceLabel": "ワークスペース",
       "allModels": "すべてのモデル",
       "allWorkspaces": "すべてのワークスペース",
-      "searchPlaceholder": "タイトル、セッション ID、ワークスペース、モデルを検索…"
+      "searchPlaceholder": "タイトル、セッション ID、ワークスペース、モデルを検索…",
+      "accountLabel": "アカウント",
+      "allAccounts": "すべてのアカウント"
     },
     "dataDir": {
       "label": "データフォルダ：",
@@ -10619,6 +10738,45 @@
         "weeklyRemaining": "週間残量",
         "resetAt": "週間リセット",
         "windowDrop": "期間内減少"
+      },
+      "smart": {
+        "subtitle": "直近のクォータ消費とローカル利用量から Pro / Ultra の週間 API 換算額と Gemini 4 Neon トークン数を自動推定します。",
+        "tierCardTitle": "{{tier}} 週間クォータ換算",
+        "accountCountShort": "{{count}} 件",
+        "carpoolBadge": "共有プール",
+        "carpoolTag": "ファミリー / 共有",
+        "carpoolShort": "共有",
+        "carpoolTooltip": "共有利用を検出しました（約 {{pct}}% の減少がローカル未稼働時に発生）。単独高負荷時間帯から 100% 容量を自動補正しています。",
+        "weeklyApiValue": "100% 週間枠 API 換算額",
+        "h5PoolInline": "5h 枠 {{usd}} · 5h/週 {{ratio}}×",
+        "pendingSample": "クォータ履歴を収集中…",
+        "neonWeeklyTokens": "Gemini 4 Neon 換算トークン（100% 週）",
+        "neonH5Inline": "5h {{h5}} · 加重 {{rate}}/1M",
+        "neonRateOnly": "加重単価 {{rate}}/1M",
+        "cacheBasis": "キャッシュ率 {{pct}}% · 直近 {{days}} 日で自動校正",
+        "remainingNeon": "推定残量：{{tokens}} Neon",
+        "carpoolSectionTitle": "Ultra 共有プール · この端末の使用量",
+        "carpoolSectionHint": "共有メンバー全体の消費と、この端末分の週間・5時間枠使用量を分離表示します",
+        "viewAccountUsage": "使用量を見る",
+        "localWeeklyUsed": "この端末（週間枠）",
+        "localH5Used": "この端末（5時間枠）",
+        "poolTotalUsed": "共有計 {{pct}}",
+        "weeklyResetLabel": "週リセット：{{time}}",
+        "h5ResetLabel": "5h リセット：{{time}}",
+        "local7dSummary": "この端末 7日間：{{usd}}（{{tokens}}）",
+        "modelTableTitle": "{{tier}} モデル別換算トークン容量",
+        "showNeonOnly": "Neon のみ",
+        "showAllModels": "全モデル表示",
+        "accountsTitle": "アカウント別クォータと端末使用量",
+        "accountsHint": "全 {{total}} 件 · 右側ボタンで該当アカウントのセッション使用量を表示",
+        "colLocalQuota": "端末消費（週 / 5h）",
+        "colLocal7d": "端末 7日間",
+        "colLocalWindow": "端末 選択期間",
+        "range14d": "直近 14 日",
+        "customStart": "開始日時",
+        "customEnd": "終了日時",
+        "local7dTitle": "{{turns}} ターン · {{tokens}}",
+        "inspectBtn": "使用量"
       }
     },
     "forecast": {
@@ -10983,6 +11141,14 @@
         "interrupted": "{{host}} への同期が中断されました。SSH ウィンドウを確認してください。",
         "cancelled": "{{host}} への同期を取り消しました。"
       }
+    },
+    "powertoolsSync": {
+      "title": "agy-powertools との自動双方向アカウント同期",
+      "description": "有効にすると、Antigravity デスクトップのアカウント切替およびバックグラウンド確認時に Cockpit Tools と agy-powertools 間で利用可能なアカウントと現在のログイン状態を双方向同期します。",
+      "syncNow": "今すぐ同期",
+      "pendingSwitch": "Powertools でアカウント切替が進行中のため、今回の同期をスキップしました。",
+      "syncedSummary": "同期完了：Cockpit へ {{imported}} 件を取り込み/更新、Powertools へ {{exported}} 件を同期しました。",
+      "syncFailed": "同期に失敗しました：{{error}}"
     },
     "proxy": {
       "followHint": "設定のグローバルプロキシを使用します。無効な場合は既定のネットワークを使用します。",
