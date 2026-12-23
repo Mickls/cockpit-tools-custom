@@ -30,6 +30,7 @@ mod codex_login_metadata;
 include!("codex_account_projection.rs");
 include!("codex_account_runtime_switch.rs");
 include!("codex_account_import.rs");
+include!("codex_account_credential_sync.rs");
 
 #[cfg(test)]
 #[path = "codex_ssh_relay_projection_tests.rs"]

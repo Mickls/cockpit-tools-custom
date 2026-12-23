@@ -356,6 +356,7 @@ pub mod buddy_resource_api;
 
 #[path = "../../../crates/cockpit-core/src/modules/qoder_usage.rs"]
 pub mod qoder_usage;
+pub mod codex_credential_sync;
 
 pub mod client_extensions;
 pub(crate) mod main_window_theme;
