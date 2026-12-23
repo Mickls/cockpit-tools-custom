@@ -1,5 +1,6 @@
+import productIcon from '../../../src-tauri/icons/256x256.png';
 import { openProxyManagement } from '../../utils/proxyManagementNavigation';
-import { Settings, Rocket, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2, PlugZap, Blocks, LockKeyhole } from 'lucide-react';
+import { Settings, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2, PlugZap, Blocks, LockKeyhole } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { containsWithScrollbar } from '../../utils/scrollbarContainment';
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
@@ -19,6 +20,11 @@ import { useSideNavLayoutStore } from '../../stores/useSideNavLayoutStore';
 import { useGlobalModal } from '../../hooks/useGlobalModal';
 import { getPlatformLabel, renderPlatformIcon } from '../../utils/platformMeta';
 import { useSideNavEntries, type SideNavEntry, type SideNavEntryId } from './useSideNavEntries';
+import { RemoteEnvironmentSwitcher } from '../remote-environment/RemoteEnvironmentSwitcher';
+import {
+  LOCAL_ENVIRONMENT_ID,
+  useRemoteEnvironmentStore,
+} from '../../stores/useRemoteEnvironmentStore';
 import { useApiKeyFunCampaign } from '../../hooks/useApiKeyFunCampaign';
 import './SideNavCampaign.css';
 
@@ -171,6 +177,8 @@ export function SideNav({
   const isClassicLayout = sideNavLayoutMode === 'classic';
   const isClassicCollapsed = isClassicLayout && classicCollapsed;
   const showClassicLabels = isClassicLayout && !classicCollapsed;
+  const activeEnvironmentId = useRemoteEnvironmentStore((state) => state.activeEnvironmentId);
+  const isRemoteEnvironment = activeEnvironmentId !== LOCAL_ENVIRONMENT_ID;
   const rocketIdRef = useRef(0);
   const classicSwitchDontAskAgainRef = useRef(false);
   const sideNavRef = useRef<HTMLElement>(null);
@@ -451,7 +459,6 @@ export function SideNav({
       {!isClassicLayout && <span className="tooltip">{title}</span>}
     </button>
   ));
-  const classicBrandLogoIconSize = Math.max(14, Math.round(20 * classicAdaptiveScale));
   const classicHandleIconSize = Math.max(12, Math.round(16 * classicAdaptiveScale));
 
   const classicScaleStyle = isClassicLayout
@@ -788,7 +795,7 @@ export function SideNav({
             onClick={handleLogoClick}
             title={hasBreakoutSession ? t('breakout.resumeGameNav', '继续游戏') : undefined}
           >
-            <Rocket size={isClassicLayout ? classicBrandLogoIconSize : 20} />
+            <img src={productIcon} alt="" className="brand-logo-image" draggable={false} />
             {hasBreakoutSession && <span className="rocket-session-indicator" aria-hidden="true" />}
             {!hasBreakoutSession && easterEggClickCount > 0 && (
               <span className="rocket-click-count">{easterEggClickCount}</span>
@@ -823,24 +830,28 @@ export function SideNav({
 
       </div>
 
+      <RemoteEnvironmentSwitcher showLabel={showClassicLabels} />
+
       <div
         className={`nav-items${isClassicLayout && !classicNavNeedsScroll ? ' nav-items-no-scroll' : ''}`}
         ref={navItemsRef}
       >
-        <button
-          className={`nav-item ${page === 'dashboard' && !shouldLockActiveOnMore ? 'active' : ''}`}
-          onClick={() => setPage('dashboard')}
-          title={t('nav.dashboard')}
-        >
-          <GaugeCircle size={isClassicLayout ? classicMainIconSize : 20} />
-          {isClassicLayout ? (
-            <span className="nav-item-text" aria-hidden={isClassicCollapsed || undefined}>
-              {t('nav.dashboard')}
-            </span>
-          ) : (
-            <span className="tooltip">{t('nav.dashboard')}</span>
-          )}
-        </button>
+        {!isRemoteEnvironment && (
+          <button
+            className={`nav-item ${page === 'dashboard' && !shouldLockActiveOnMore ? 'active' : ''}`}
+            onClick={() => setPage('dashboard')}
+            title={t('nav.dashboard')}
+          >
+            <GaugeCircle size={isClassicLayout ? classicMainIconSize : 20} />
+            {isClassicLayout ? (
+              <span className="nav-item-text" aria-hidden={isClassicCollapsed || undefined}>
+                {t('nav.dashboard')}
+              </span>
+            ) : (
+              <span className="tooltip">{t('nav.dashboard')}</span>
+            )}
+          </button>
+        )}
 
         {sidebarMenuEntries.map((entry) => {
           const active = currentEntryId === entry.id && !shouldLockActiveOnMore;
@@ -868,21 +879,23 @@ export function SideNav({
           );
         })}
 
-        <button
-          ref={moreButtonRef}
-          className={`nav-item ${showMore || isMoreActive ? 'active' : ''}`}
-          onClick={() => setShowMore((prev) => !prev)}
-          title={t('nav.morePlatforms', '更多平台')}
-        >
-          <LayoutGrid size={isClassicLayout ? classicMainIconSize : 20} />
-          {isClassicLayout ? (
-            <span className="nav-item-text" aria-hidden={isClassicCollapsed || undefined}>
-              {t('nav.morePlatforms', '更多平台')}
-            </span>
-          ) : (
-            <span className="tooltip">{t('nav.morePlatforms', '更多平台')}</span>
-          )}
-        </button>
+        {!isRemoteEnvironment && (
+          <button
+            ref={moreButtonRef}
+            className={`nav-item ${showMore || isMoreActive ? 'active' : ''}`}
+            onClick={() => setShowMore((prev) => !prev)}
+            title={t('nav.morePlatforms', '更多平台')}
+          >
+            <LayoutGrid size={isClassicLayout ? classicMainIconSize : 20} />
+            {isClassicLayout ? (
+              <span className="nav-item-text" aria-hidden={isClassicCollapsed || undefined}>
+                {t('nav.morePlatforms', '更多平台')}
+              </span>
+            ) : (
+              <span className="tooltip">{t('nav.morePlatforms', '更多平台')}</span>
+            )}
+          </button>
+        )}
 
         {morePopoverContent && (
           typeof document !== 'undefined'
