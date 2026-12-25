@@ -17,6 +17,7 @@ import type { SettingsPageViewProps } from "./SettingsPageView";
 import { useRemoteConfigStore } from '../stores/useRemoteConfigStore';
 import { PlatformSettingsSection } from "./settings/PlatformSettingsSection";
 import { GeneralPlatformProxySettings } from '../components/PlatformProxySettings';
+import { Switch } from '../components/ui/Switch';
 
 /** 渲染 SettingsGeneralPanel 的 jsx:platformSettingsOrder.codex 业务面板。 */
 export function SettingsCodexPlatformPanel(
@@ -124,14 +125,10 @@ export function SettingsCodexPlatformPanel(
                   </div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={codexLocalAccessEntryVisible}
-                      onChange={(e) => setCodexLocalAccessEntryVisible(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={codexLocalAccessEntryVisible}
+                    onChange={(e) => setCodexLocalAccessEntryVisible(e.target.checked)}
+                  />
                 </div>
               </div>
               <div className="settings-row">
@@ -237,14 +234,10 @@ export function SettingsCodexPlatformPanel(
                       <div className="row-desc">{t('settings.general.codexSyncWslDesc')}</div>
                     </div>
                     <div className="row-control">
-                      <label className="switch">
-                        <input
-                          type="checkbox"
-                          checked={codexSyncWsl}
-                          onChange={(e) => setCodexSyncWsl(e.target.checked)}
-                        />
-                        <span className="slider"></span>
-                      </label>
+                      <Switch
+                        checked={codexSyncWsl}
+                        onChange={(e) => setCodexSyncWsl(e.target.checked)}
+                      />
                     </div>
                   </div>
 
@@ -274,14 +267,10 @@ export function SettingsCodexPlatformPanel(
                   <div className="row-desc">{t('settings.general.codexAppUiInjectionDesc')}</div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={codexAppUiInjectionEnabled}
-                      onChange={(event) => setCodexAppUiInjectionEnabled(event.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={codexAppUiInjectionEnabled}
+                    onChange={(event) => setCodexAppUiInjectionEnabled(event.target.checked)}
+                  />
                 </div>
               </div>
 
@@ -363,14 +352,10 @@ export function SettingsCodexPlatformPanel(
                   <div className="row-desc">{t('settings.general.codexLaunchOnSwitchDesc', '切换账号后自动启动或重启 Codex App')}</div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={codexLaunchOnSwitch}
-                      onChange={(e) => setCodexLaunchOnSwitch(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={codexLaunchOnSwitch}
+                    onChange={(e) => setCodexLaunchOnSwitch(e.target.checked)}
+                  />
                 </div>
               </div>
 
@@ -393,14 +378,10 @@ export function SettingsCodexPlatformPanel(
                   </div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={codexAutoRestoreTakeoverOnLaunch}
-                      onChange={(e) => setCodexAutoRestoreTakeoverOnLaunch(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={codexAutoRestoreTakeoverOnLaunch}
+                    onChange={(e) => setCodexAutoRestoreTakeoverOnLaunch(e.target.checked)}
+                  />
                 </div>
               </div>
 
@@ -421,16 +402,12 @@ export function SettingsCodexPlatformPanel(
                   </div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={codexRestartSpecifiedAppOnSwitch}
-                      onChange={(e) =>
-                        setCodexRestartSpecifiedAppOnSwitch(e.target.checked)
-                      }
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={codexRestartSpecifiedAppOnSwitch}
+                    onChange={(e) =>
+                      setCodexRestartSpecifiedAppOnSwitch(e.target.checked)
+                    }
+                  />
                 </div>
               </div>
 
@@ -477,12 +454,11 @@ export function SettingsCodexPlatformPanel(
                     <div className="row-desc">{t(codexLaunchOnSwitch ? 'codex.activeSwitch.hint' : 'codex.activeSwitch.needsRestart')}</div>
                   </div>
                   <div className="row-control">
-                    <label className="switch">
-                      <input type="checkbox" aria-label={t('codex.activeSwitch.enable')}
-                        checked={codexAutoSwitchWhileRunning}
-                        onChange={(e) => setCodexAutoSwitchWhileRunning(e.target.checked)} />
-                      <span className="slider" />
-                    </label>
+                    <Switch
+                      aria-label={t('codex.activeSwitch.enable')}
+                      checked={codexAutoSwitchWhileRunning}
+                      onChange={(e) => setCodexAutoSwitchWhileRunning(e.target.checked)}
+                    />
                   </div>
                 </div>
               )}
@@ -518,20 +494,16 @@ export function SettingsCodexPlatformPanel(
                   <div className="row-desc">{t('settings.general.opencodeAuthOverwriteDesc')}</div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={opencodeAuthOverwriteOnSwitch}
-                      onChange={(e) => {
-                        const enabled = e.target.checked;
-                        setOpencodeAuthOverwriteOnSwitch(enabled);
-                        if (!enabled) {
-                          setOpencodeSyncOnSwitch(false);
-                        }
-                      }}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={opencodeAuthOverwriteOnSwitch}
+                    onChange={(e) => {
+                      const enabled = e.target.checked;
+                      setOpencodeAuthOverwriteOnSwitch(enabled);
+                      if (!enabled) {
+                        setOpencodeSyncOnSwitch(false);
+                      }
+                    }}
+                  />
                 </div>
               </div>
 
@@ -542,14 +514,10 @@ export function SettingsCodexPlatformPanel(
                   <div className="row-desc">{t('settings.general.openclawAuthOverwriteDesc')}</div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={openclawAuthOverwriteOnSwitch}
-                      onChange={(e) => setOpenclawAuthOverwriteOnSwitch(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={openclawAuthOverwriteOnSwitch}
+                    onChange={(e) => setOpenclawAuthOverwriteOnSwitch(e.target.checked)}
+                  />
                 </div>
               </div>
 
@@ -566,14 +534,10 @@ export function SettingsCodexPlatformPanel(
                   </div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={hermesAuthOverwriteOnSwitch}
-                      onChange={(e) => setHermesAuthOverwriteOnSwitch(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={hermesAuthOverwriteOnSwitch}
+                    onChange={(e) => setHermesAuthOverwriteOnSwitch(e.target.checked)}
+                  />
                 </div>
               </div>
 
@@ -587,15 +551,11 @@ export function SettingsCodexPlatformPanel(
                   </div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={opencodeSyncOnSwitch}
-                      onChange={(e) => setOpencodeSyncOnSwitch(e.target.checked)}
-                      disabled={!opencodeAuthOverwriteOnSwitch}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={opencodeSyncOnSwitch}
+                    onChange={(e) => setOpencodeSyncOnSwitch(e.target.checked)}
+                    disabled={!opencodeAuthOverwriteOnSwitch}
+                  />
                 </div>
               </div>
 
@@ -642,14 +602,10 @@ export function SettingsCodexPlatformPanel(
                   <div className="row-desc">{t('quickSettings.quotaAlert.hint', '当当前账号任意模型配额低于阈值时，发送原生通知并在页面提示快捷切号。')}</div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={codexQuotaAlertEnabled}
-                      onChange={(e) => setCodexQuotaAlertEnabled(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={codexQuotaAlertEnabled}
+                    onChange={(e) => setCodexQuotaAlertEnabled(e.target.checked)}
+                  />
                 </div>
               </div>
               {codexQuotaAlertEnabled && (
@@ -718,14 +674,10 @@ export function SettingsCodexPlatformPanel(
                   </div>
                 </div>
                 <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={!codexHideRelayQuota}
-                      onChange={(e) => setCodexHideRelayQuota(!e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
+                  <Switch
+                    checked={!codexHideRelayQuota}
+                    onChange={(e) => setCodexHideRelayQuota(!e.target.checked)}
+                  />
                 </div>
               </div>
             </div>
