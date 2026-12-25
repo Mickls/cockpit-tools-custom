@@ -3726,6 +3726,8 @@
       "sessionResume": {
         "quotaResume": "Reprendre au retour du quota sous 24 h (garder l’application ouverte)",
         "waitSeconds": "Délai maximal avant que chaque session soit prête (secondes)",
+        "quotaRecovery": "Reprendre dès que ce compte dispose à nouveau d’un quota",
+        "quotaRecoveryHint": "Lors de l’actualisation du quota, Cockpit suit le tour en cours dans cette session. Si ce tour échoue parce que le quota est épuisé, Cockpit envoie l’instruction de reprise une seule fois dès que le même compte peut à nouveau travailler dans le même espace de travail. La session de bureau doit avoir été lancée par Cockpit.",
         "allRunning": "Toutes les sessions en cours avant l’arrêt",
         "allRunningHint": "Sur ordinateur uniquement. Après la reprise automatique par Codex, la consigne ci-dessous est envoyée une fois à chaque session encore interrompue par cet arrêt.",
         "title": "Reprendre une session",
@@ -11205,6 +11207,26 @@
     }
   },
   "antigravity": {
+    "apiService": {
+      "entry": "Service API",
+      "title": "Service API Antigravity",
+      "description": "Utilisez la passerelle native partagée avec une clé distincte. Elle fonctionne uniquement avec les modèles Antigravity ACP sur cet ordinateur. Utilisez un client compatible avec OpenAI Responses.",
+      "gatewayRequired": "Démarrez d’abord le service API natif partagé. Cette fenêtre ne démarre pas la passerelle et ne change pas sa configuration.",
+      "localhostRequired": "La clé est indisponible lorsque la passerelle partagée autorise l’accès depuis le réseau local.",
+      "noModels": "Aucun modèle Antigravity n’est disponible. Ajoutez un compte Antigravity ACP à la passerelle partagée et actualisez ses modèles.",
+      "exampleModel": "Exemple de modèle :",
+      "copyUrl": "Copier l’URL de base",
+      "copyKey": "Copier la clé Antigravity",
+      "copied": "Copié.",
+      "copyFailed": "Impossible de copier dans le presse-papiers.",
+      "failed": "Impossible de lire ou de modifier les paramètres du service API Antigravity.",
+      "openGateway": "Ouvrir la passerelle partagée",
+      "retry": "Réessayer",
+      "create": "Créer une clé Antigravity",
+      "revoke": "Révoquer la clé",
+      "confirmRevoke": "Confirmer la révocation",
+      "revokeNotice": "Les nouvelles requêtes utilisant cette clé seront rejetées. Les autres clés de la passerelle restent inchangées."
+    },
     "ssh": {
       "description": "Synchroniser le compte avec les hôtes SSH connectés et sélectionnés lors d’un changement de compte Antigravity.",
       "configured": "Hôtes configurés : {{count}}",
