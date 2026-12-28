@@ -68,6 +68,8 @@ import { useCodexQuotaSync } from './hooks/useCodexQuotaSync';
 import { useCodebuddyCnAccountSync } from './hooks/useCodebuddyCnAccountSync';
 import { useEasterEggTrigger } from './hooks/useEasterEggTrigger';
 import { useGlobalModal } from './hooks/useGlobalModal';
+import { useGlobalModalStore } from './stores/useGlobalModalStore';
+import { isRecentCodexSwitch } from './utils/codexDesktopLogin';
 import { changeLanguage, getCurrentLanguage, localizedVersionJump, normalizeLanguage, syncLanguage } from './i18n';
 import { refreshAfterAntigravityDeletion, useAccountStore } from './stores/useAccountStore';
 import { useCodexAccountStore } from './stores/useCodexAccountStore';
@@ -618,7 +620,7 @@ function getQuotaAlertPlatformLabel(
     case 'codebuddy':
       return 'CodeBuddy';
     case 'codebuddy_cn':
-      return t('nav.codebuddyCn', 'CodeBuddy CN');
+      return t('nav.codebuddyCn', 'WorkBuddy Code CN');
     case 'qoder':
       return t('nav.qoder', 'Qoder');
     case 'qoder_cn':
@@ -2718,6 +2720,19 @@ function MainApp() {
   }, []);
 
   useEffect(() => {
+    return subscribeTauriEvent<string>('codex:desktop-login-mismatch', ({ payload }) => {
+      if (useGlobalModalStore.getState().visible ||
+          !isRecentCodexSwitch(useCodexAccountStore.getState().currentAccount, payload)) return;
+      showModal({
+        title: t('codex.switchProgress.desktopMismatch'),
+        description: t('codex.switchProgress.desktopMismatchHint'),
+        width: 'sm',
+        actions: [{ id: 'close', label: t('common.close'), variant: 'primary' }],
+      });
+    });
+  }, [showModal, t]);
+
+  useEffect(() => {
     return subscribeTauriEvent<QuotaAlertPayload>('quota:alert', (event) => {
       const payload = event.payload;
       const currentAccountId = payload?.current_account_id || payload?.accountId;
@@ -2964,7 +2979,7 @@ function MainApp() {
       },
       {
         command: 'refresh_all_codebuddy_cn_tokens',
-        errorMessage: 'Failed to refresh CodeBuddy CN:',
+        errorMessage: 'Failed to refresh WorkBuddy Code CN:',
       },
       {
         command: 'refresh_all_qoder_tokens',
