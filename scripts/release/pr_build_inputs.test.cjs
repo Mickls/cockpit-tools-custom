@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
 const read = name => readFileSync(path.join(root, name), "utf8");
-const workflow = read(".github/workflows/build-matrix.yml");
+const workflow = read(".github/workflow-reference/build-matrix.yml");
 
 test("frontend cache includes both imported catalogs and each local Vite plugin", () => {
   const key = workflow.split("\n").find(line => line.includes("key: frontend-"));
