@@ -57,7 +57,7 @@ function stagedPlan(release, tag, id, asset, localHash, repo, readRemote = stage
     else staged.validateManifest(data, name.slice(7, -5), version, repo, release);
     if (same) return 'skip';
     if (!existing) return upload;
-    const prior = readRemote(tag, name);
+    const prior = readRemote(tag, name, repo);
     if (prior.version === version) {
       if (name !== 'latest.json' && prior.url === data.url && prior.signature === data.signature) return 'skip';
       throw Error('Refusing to replace an active updater manifest: ' + name);
@@ -88,17 +88,18 @@ async function uploadReleaseAssets(tag, files, options = {}) {
     // If only the delete succeeded, restore only the missing fallback files.
     if (options.releaseId) {
       const run = options.run || runGh;
+      const repoArgs = options.repo ? ["--repo", options.repo] : [];
       const previous = options.previousDir || path.join('release-metadata', 'previous-updaters');
       for (const file of files) {
         const name = path.basename(file);
         const backup = path.join(previous, name);
         if (!staged.manifests.includes(name) || !fs.existsSync(backup)) continue;
-        const result = run(['release', 'view', tag, '--json', staged.releaseFields]);
+        const result = run(['release', 'view', tag, ...repoArgs, '--json', staged.releaseFields]);
         if (result.status !== 0) throw Error(error.message + '; recovery lookup failed: ' + commandFailure(result));
         const release = JSON.parse(result.stdout);
         staged.assertRelease(release, tag, options.releaseId);
         if (staged.remoteAsset(release, name)) continue;
-        const restored = run(['release', 'upload', tag, '--clobber', '--', backup]);
+        const restored = run(['release', 'upload', tag, ...repoArgs, '--clobber', '--', backup]);
         if (restored.status !== 0) throw Error(error.message + '; recovery failed: ' + commandFailure(restored));
       }
     }
@@ -110,6 +111,7 @@ async function uploadFiles(tag, files, options) {
   const run = options.run || runGh;
   const wait = options.wait || sleep;
   const log = options.log || console.log;
+  const repoArgs = options.repo ? ["--repo", options.repo] : [];
   const maxAttempts = options.maxAttempts ?? MAX_ATTEMPTS;
   const delayMs = options.delayMs ?? RETRY_DELAY_MS;
   if (!/^v\d+\.\d+\.\d+$/.test(tag) || !files.length) {
@@ -133,7 +135,7 @@ async function uploadFiles(tag, files, options) {
     const name = path.basename(asset);
     const localHash = id && staged.fileDigest(asset);
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-      let result = run(["release", "view", tag, "--json", ...(id ? [staged.releaseFields] : ["isDraft", "--jq", ".isDraft"])]);
+      let result = run(["release", "view", tag, ...repoArgs, "--json", ...(id ? [staged.releaseFields] : ["isDraft", "--jq", ".isDraft"])]);
       let phase = "release lookup";
       if (result.status === 0 && !result.error) {
         let action = "replace";
@@ -147,13 +149,13 @@ async function uploadFiles(tag, files, options) {
         }
         if (action === 'reuse') {
           phase = 'asset recovery';
-          result = run(['release', 'download', tag, '--pattern', name, '--dir', path.dirname(asset), '--clobber']);
+          result = run(['release', 'download', tag, ...repoArgs, '--pattern', name, '--dir', path.dirname(asset), '--clobber']);
           if (result.status === 0 && staged.fileDigest(asset) !== staged.remoteAsset(release, name).digest) {
             throw Error('Downloaded asset changed: ' + name);
           }
         } else {
           phase = "asset upload";
-          result = run(["release", "upload", tag, ...(action === "replace" ? ["--clobber"] : []), "--", asset]);
+          result = run(["release", "upload", tag, ...repoArgs, ...(action === "replace" ? ["--clobber"] : []), "--", asset]);
         }
         if (result.status === 0 && !result.error) {
           log(action === 'reuse' ? 'Reused ' + name : 'Uploaded ' + name);
@@ -162,7 +164,9 @@ async function uploadFiles(tag, files, options) {
       }
 
       const detail = commandFailure(result);
-      if (!isRetryableFailure(result) || attempt === maxAttempts) {
+      // The caller has verified the draft by ID, but gh resolves the tag separately.
+      const draftNotVisible = options.retryDraftVisibility === true && /\bHTTP\s+404\b/i.test(detail);
+      if ((!draftNotVisible && !isRetryableFailure(result)) || attempt === maxAttempts) {
         throw new Error(`${phase} failed for ${path.basename(asset)} (${attempt}/${maxAttempts}): ${detail}`);
       }
       const backoff = delayMs * (2 ** (attempt - 1));
@@ -183,7 +187,7 @@ if (require.main === module) {
   }
   uploadReleaseAssets(tag, files, { releaseId, repo }).then(async () => {
     if (!releaseId) return;
-    const release = staged.view(tag);
+    const release = staged.view(tag, repo);
     staged.assertRelease(release, tag, releaseId);
     const subset = [];
     for (const file of files) {
@@ -191,7 +195,7 @@ if (require.main === module) {
       const stored = staged.remoteAsset(release, name);
       if (name.startsWith('latest-') && name.endsWith('.json')) {
         const target = name.slice(7, -5);
-        const manifest = staged.readRemote(tag, name);
+        const manifest = staged.readRemote(tag, name, repo);
         staged.validateManifest(manifest, target, tag.slice(1), repo, release);
         subset.push(target);
       } else if (stored?.digest !== staged.fileDigest(file)) {

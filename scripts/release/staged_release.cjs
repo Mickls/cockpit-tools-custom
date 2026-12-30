@@ -15,7 +15,8 @@ const gh = (...args) => execFileSync('gh', args, {
   encoding: 'utf8', timeout: 120000, windowsHide: true, maxBuffer: 4 * 1024 * 1024,
 }).trim();
 const releaseFields = 'databaseId,tagName,isDraft,isImmutable,assets';
-const view = tag => JSON.parse(gh('release', 'view', tag, '--json', releaseFields));
+const repoArgs = repo => repo ? ['--repo', repo] : [];
+const view = (tag, repo) => JSON.parse(gh('release', 'view', tag, ...repoArgs(repo), '--json', releaseFields));
 const currentTag = () => gh('release', 'view', '--json', 'tagName', '--jq', '.tagName');
 const remoteAsset = (release, name) => release.assets.find(a => a.name === name && a.state === 'uploaded');
 const digest = data => 'sha256:' + crypto.createHash('sha256').update(data).digest('hex');
@@ -47,10 +48,10 @@ function assertRelease(release, tag, id) {
   }
 }
 
-function readRemote(tag, name) {
+function readRemote(tag, name, repo) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'updater-'));
   try {
-    gh('release', 'download', tag, '--pattern', name, '--dir', dir);
+    gh('release', 'download', tag, ...repoArgs(repo), '--pattern', name, '--dir', dir);
     return JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
   } finally {
     fs.rmSync(dir, { force: true, recursive: true });
