@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - The opt-in WorkBuddy CLI preview supports multiple personal accounts and shows CLI and desktop credits separately. Existing conversations stay with their original login source. [#4190](https://github.com/jlcodes99/cockpit-tools/pull/4190)
 - The CLI can import local Codex files offline. Per-record results include accounts already saved when a later metadata update fails, so you can retry just the failed items. [#4201](https://github.com/jlcodes99/cockpit-tools/pull/4201) [#4148](https://github.com/jlcodes99/cockpit-tools/issues/4148)
 - WorkBuddy Code CN accounts can be reauthorized in place. Cockpit checks the account and organization and preserves check-in history. [#4217](https://github.com/jlcodes99/cockpit-tools/pull/4217)
+- General settings and Codex quick settings now let you turn off hourly subscription checks. Disabling Codex pauses these checks. Manual refresh and quota refresh remain independent. [#4254](https://github.com/jlcodes99/cockpit-tools/issues/4254) [#4255](https://github.com/jlcodes99/cockpit-tools/pull/4255)
+- The workspace account library puts current accounts first by default. Sort by platform, creation time, last use or name, or move local accounts across platforms and save their order. Filtering and paging preserve the positions of other accounts. [#4189](https://github.com/jlcodes99/cockpit-tools/issues/4189) [#4252](https://github.com/jlcodes99/cockpit-tools/pull/4252)
 
 ### Changed
 
@@ -31,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Trae sign-in checks that the callback belongs to the expected site and pending login. On macOS, closing a client checks the target process to avoid closing a different instance. [#4242](https://github.com/jlcodes99/cockpit-tools/pull/4242)
 - Automatic Codex switches can restart the desktop client only if it was already running. Retrying after a path fix rechecks the current account, target and running state. Manual switches keep their existing setting. [#4214](https://github.com/jlcodes99/cockpit-tools/pull/4214)
 - Codex API subscription ranking now places Business Pro Lite above Business, Team and Plus, and below Pro Lite. Expired subscriptions keep their existing downgrade rules. [#4215](https://github.com/jlcodes99/cockpit-tools/pull/4215)
+- Find Codex proxy targets by login email, workspace or note, then check the account, plan and exit before saving. A manual source with one eligible standalone node preselects it for confirmation. [#4247](https://github.com/jlcodes99/cockpit-tools/issues/4247) [#4264](https://github.com/jlcodes99/cockpit-tools/pull/4264)
+- Proxy engine startup and preflight timeout logs now identify the affected step and its time limit. [#4142](https://github.com/jlcodes99/cockpit-tools/issues/4142) [#4263](https://github.com/jlcodes99/cockpit-tools/pull/4263)
+- Manual Codex benchmarks and fingerprint checks share a privacy-aware account picker. Filter by group and tag, review hidden selections and search model presets by name or ID. [#4198](https://github.com/jlcodes99/cockpit-tools/issues/4198) [#4246](https://github.com/jlcodes99/cockpit-tools/pull/4246)
 
 ### Fixed
 
@@ -51,6 +56,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Switching languages while announcements load now opens the announcement in the selected language. [#4154](https://github.com/jlcodes99/cockpit-tools/pull/4154)
 - Conversations moved to Antigravity or WorkBuddy can continue past superseded encrypted agent messages. Active messages still require readable content. [#4157](https://github.com/jlcodes99/cockpit-tools/pull/4157)
 - A late refresh no longer restores old Codex wake-up settings or provider data after a change. If a save fails, the last successful settings remain visible. [#4180](https://github.com/jlcodes99/cockpit-tools/pull/4180)
+- Codex wakeups now read compressed replies and error details, including task expiration responses needed for recovery. [#4259](https://github.com/jlcodes99/cockpit-tools/issues/4259) [#4261](https://github.com/jlcodes99/cockpit-tools/pull/4261)
+- Continuing a Codex API thread, following a parent session or pinning an account no longer disrupts rotation for new sessions. [#4258](https://github.com/jlcodes99/cockpit-tools/pull/4258)
+- The Codex usage dialog distinguishes tool handoffs accounted for at the end of a turn from unknown usage and measured zeroes. [#4253](https://github.com/jlcodes99/cockpit-tools/issues/4253) [#4256](https://github.com/jlcodes99/cockpit-tools/pull/4256)
+- Codex preserves the instance model order and default when switching to an API key without its own catalog. Accounts with separate catalogs keep them. Launch previews show the source, and older drafts no longer replace saved settings. [#4250](https://github.com/jlcodes99/cockpit-tools/pull/4250)
+- On Windows, external programs opened by a Store installation of Codex launched through Cockpit no longer inherit its package identity. [#4229](https://github.com/jlcodes99/cockpit-tools/issues/4229) [#4260](https://github.com/jlcodes99/cockpit-tools/pull/4260)
+- The Codex status bar starts the account switch timer at the first switch, excluding time spent on requests and retries with the original account. [#4213](https://github.com/jlcodes99/cockpit-tools/issues/4213) [#4262](https://github.com/jlcodes99/cockpit-tools/pull/4262)
 
 ## [1.7.2] - 2026-12-29
 
