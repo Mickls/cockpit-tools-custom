@@ -197,6 +197,8 @@ export interface CodebuddySuiteAccountsPlatformConfig<
   ) => QuotaCategoryGroup[];
   hasQuotaData: (account: TAccount, groups: QuotaCategoryGroup[]) => boolean;
   getQuotaUpdatedAtMs?: (account: TAccount) => number | null;
+  /** Identify the desktop status separately when a second balance source is displayed. */
+  getQuotaSourceLabel?: (account: TAccount) => string | undefined;
   usageUnavailableText?: string;
   renderQuotaSummary?: (account: TAccount, variant: "card" | "table") => ReactNode;
   renderQuotaAction?: (account: TAccount) => ReactNode;
@@ -387,7 +389,7 @@ export function CodebuddySuiteAccountsSharedView<
   } = page;
 
   const showDevtoolsOauth = platformConfig.showDevtoolsOauth === true;
-  const isDevtoolsOauth = showDevtoolsOauth && oauthMethod === "secondary";
+  const isDevtoolsOauth = showDevtoolsOauth && !platformConfig.reauthorizingAccount && oauthMethod === "secondary";
 
   // Keep the submitted text in state for IPC and error recovery, but keep the
   // native text area empty until the successful import closes the dialog.
@@ -480,7 +482,7 @@ export function CodebuddySuiteAccountsSharedView<
   }, [platformConfig.accountPlatformKey, platformConfig.pageClassName, platformConfig.quickSettingsType]);
 
   const reauthTarget = platformConfig.reauthorizingAccount;
-  const quickReauth = platformKey === "workbuddy" && !!reauthTarget;
+  const quickReauth = !!reauthTarget;
   const reauthLabel = reauthTarget ? maskAccountText(platformConfig.getDisplayEmail(reauthTarget)) : "";
 
   const grouping = usePlatformAccountGroups(platformKey, () => setSelected(new Set()));
@@ -632,8 +634,10 @@ export function CodebuddySuiteAccountsSharedView<
       const authExpired = platformConfig.isAuthExpired?.(account);
       const refreshFailed = !authExpired && !!account.quota_query_last_error?.trim();
       const expiredWithAction = authExpired && !!platformConfig.onReauthorize;
+      const source = platformConfig.getQuotaSourceLabel?.(account);
+      const sourcePrefix = source ? `${source} · ` : '';
       const reauthorizationReason = expiredWithAction
-        ? t('common.shared.quota.authExpired')
+        ? sourcePrefix + t('common.shared.quota.authExpired')
         : platformConfig.getReauthorizationReason?.(account);
       const shouldShowQuota = hasQuotaData;
       const statusText = refreshFailed
@@ -687,7 +691,7 @@ export function CodebuddySuiteAccountsSharedView<
           {!expiredWithAction && <div className="quota-item">
             <div className="quota-header">
               <span className="quota-name">
-                {t(`${platformConfig.usagePrefix}.usage`, "用量状态")}
+                {sourcePrefix}{t(`${platformConfig.usagePrefix}.usage`, "用量状态")}
               </span>
               {!hasQuotaData && !refreshFailed && !authExpired && platformConfig.usageUnavailableText
                 ? <span>{platformConfig.usageUnavailableText}</span>
@@ -1545,7 +1549,7 @@ export function CodebuddySuiteAccountsSharedView<
                         )}
                       </div>
                     )}
-                    {showDevtoolsOauth && (
+                    {showDevtoolsOauth && !reauthTarget && (
                       <div className="suite-oauth-methods" role="group"
                         aria-label={t("common.shared.addModal.oauth")}>
                         <button type="button" className="btn btn-secondary"
