@@ -167,10 +167,18 @@ impl ExecutionPolicy {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResponsesSearch {
+    Native,
+    Disabled,
+    /// Use a function only when the upstream has no native search support.
+    FunctionFallback,
+}
+
 #[derive(Clone)]
 pub struct Route {
     /// An explicit Responses declaration belongs to this attempt only.
-    pub client_tool_search: Option<bool>,
+    pub client_tool_search: Option<ResponsesSearch>,
     /// Local observation only, never a routing instruction or a wire header.
     pub session_affinity: Option<crate::models::codex_local_access::CodexSessionAffinity>,
     pub account_id: String,
@@ -438,6 +446,8 @@ pub struct OfficialFallbackFailure {
 /// An explicitly configured, single-source WorkBuddy native-delegate grant.
 /// Deliberately not Debug/Serialize: the credential is passed only to the private CLI bootstrap.
 pub struct WorkbuddyDelegateSelection {
+    /// Authenticated by the official CLI itself; never pair with a desktop token.
+    pub(crate) standalone_cli: Option<std::sync::Arc<super::workbuddy_cli::Binding>>,
     pub image_generation: bool,
     pub acp_tools: crate::models::codex_local_access::AcpToolCapabilities,
     pub route: Route,

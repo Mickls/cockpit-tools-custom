@@ -580,7 +580,7 @@ fn collect_running_process_exe_by_pid() -> HashMap<u32, String> {
                     Err(_) => continue,
                 };
                 // Extract exe path: for .app bundles, find Contents/MacOS/ boundary
-                let lower = cmdline.to_lowercase();
+                let lower = cmdline.to_ascii_lowercase();
                 let exe = if let Some(contents_pos) = lower.find(".app/contents/macos/") {
                     let after = contents_pos + ".app/contents/macos/".len();
                     let rest = &cmdline[after..];
@@ -978,7 +978,7 @@ fn detect_kiro_exec_path() -> Option<PathBuf> {
                 .output()
             {
                 let cmdline = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                let lower = cmdline.to_lowercase();
+                let lower = cmdline.to_ascii_lowercase();
                 if let Some(contents_pos) = lower.find(".app/contents/macos/") {
                     let after = contents_pos + ".app/contents/macos/".len();
                     let rest = &cmdline[after..];
@@ -1589,7 +1589,7 @@ fn write_local_auth_token_file(account: &KiroAccount) -> Result<(), String> {
 
     let content =
         serde_json::to_string_pretty(&raw).map_err(|e| format!("序列化本地 token 失败: {}", e))?;
-    fs::write(&token_path, content)
+    crate::modules::atomic_write::write_secret_string_atomic(&token_path, &content)
         .map_err(|e| format!("写入本地 token 文件失败({}): {}", token_path.display(), e))
 }
 
@@ -1647,7 +1647,7 @@ fn write_profile_file(profile_dir: &Path, account: &KiroAccount) -> Result<(), S
 
     let content = serde_json::to_string_pretty(&raw)
         .map_err(|e| format!("序列化 profile.json 失败: {}", e))?;
-    fs::write(&profile_path, content)
+    crate::modules::atomic_write::write_string_atomic(&profile_path, &content)
         .map_err(|e| format!("写入 profile.json 失败({}): {}", profile_path.display(), e))
 }
 
